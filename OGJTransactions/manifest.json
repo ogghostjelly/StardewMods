@@ -1,0 +1,10 @@
+﻿{
+  "Name": "OGJTransactions",
+  "Author": "OgGhostJelly",
+  "Version": "1.0.0",
+  "Description": "Tracks transactions made by stardew players.",
+  "UniqueID": "OgGhostJelly.OGJTransactions",
+  "EntryDll": "OGJTransactions.dll",
+  "MinimumApiVersion": "3.0.0",
+  "UpdateKeys": []
+}

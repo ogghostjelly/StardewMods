@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{1D72CF2C-60A1-4CBD-8D41-5CAC539513C5}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <RootNamespace>OGJTransactions</RootNamespace>
+    <AssemblyName>OGJTransactions</AssemblyName>
+    <TargetFrameworkVersion>v4.7</TargetFrameworkVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug</OutputPath>
+    <DefineConstants>DEBUG;</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <ConsolePause>false</ConsolePause>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release</OutputPath>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <ConsolePause>false</ConsolePause>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="Newtonsoft.Json">
+      <HintPath>..\packages\Newtonsoft.Json.13.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="ModEntry.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Framework\Events\MoneyChangedEventArgs.cs" />
+    <Compile Include="Framework\Trackers\MoneyChangedTracker.cs" />
+    <Compile Include="Framework\Trackers\Tracker.cs" />
+    <Compile Include="Framework\Events\PurchasedBuildingEventArgs.cs" />
+    <Compile Include="Framework\Trackers\PurchasedBuildingTracker.cs" />
+    <Compile Include="Framework\Events\InventoryExchangedEventArgs.cs" />
+    <Compile Include="Framework\Trackers\InventoryExchangedTracker.cs" />
+    <Compile Include="Framework\Trackers\PurchasedHouseUpgradeTracker.cs" />
+    <Compile Include="Framework\Events\PurchasedHouseUpgradeEventArgs.cs" />
+    <Compile Include="Framework\Events\PurchasedToolUpgradeEventArgs.cs" />
+    <Compile Include="Framework\Trackers\PurchasedToolUpgradeTrackre.cs" />
+    <Compile Include="Framework\Events\PurchasedFarmAnimalEventArgs.cs" />
+    <Compile Include="Framework\Trackers\PurchasedFarmAnimalTracker.cs" />
+    <Compile Include="Framework\Trackers\SoldShippingBinItemsTracker.cs" />
+    <Compile Include="Framework\Events\SoldShippingBinItemsEventArgs.cs" />
+    <Compile Include="Framework\Models\SDateTime.cs" />
+    <Compile Include="Framework\Models\Transaction.cs" />
+    <Compile Include="Framework\Models\TransactionFarmerExtensions.cs" />
+    <Compile Include="Framework\ConsoleCommands.cs" />
+    <Compile Include="Framework\OGJTracker.cs" />
+    <Compile Include="Framework\TransactionTracker.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
+    <None Include="manifest.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Framework\" />
+    <Folder Include="Framework\Events\" />
+    <Folder Include="Framework\Trackers\" />
+    <Folder Include="Framework\Models\" />
+  </ItemGroup>
+  <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
+  <Import Project="..\packages\Pathoschild.Stardew.ModBuildConfig.4.1.1\build\Pathoschild.Stardew.ModBuildConfig.targets" Condition="Exists('..\packages\Pathoschild.Stardew.ModBuildConfig.4.1.1\build\Pathoschild.Stardew.ModBuildConfig.targets')" />
+</Project>
