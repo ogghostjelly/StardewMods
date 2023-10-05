@@ -11,15 +11,16 @@ namespace OGJTransactions.Framework
 {
     /// <summary>
     /// Adds transactions to players depending on things happening in-game.
+    /// Should only ever be one instance of this.
     /// </summary>
-    public class TransactionTracker
+    internal class TransactionTracker
     {
         protected IModHelper Helper;
         protected IMonitor Monitor;
         internal ModEntry ModInstance;
 
-        private readonly Dictionary<Farmer, (int Ticks, Transaction Transaction)> queuedData
-            = new Dictionary<Farmer, (int Ticks, Transaction Transaction)>();
+        private readonly Dictionary<Farmer, (int ticks, Transaction transaction)> queuedData
+            = new Dictionary<Farmer, (int ticks, Transaction Transaction)>();
 
         internal TransactionTracker(ModEntry mod)
         {
@@ -46,28 +47,61 @@ namespace OGJTransactions.Framework
             if (!Context.IsWorldReady)
                 return;
 
-            bool hasModifiedTransactions = false;
+            // Find duplicates
+            var transactionIds = new Dictionary<string, KeyValuePair<Farmer, (int ticks, Transaction transaction)>>();
+            var removeQueue = new List<Farmer>();
+            
+            foreach (var kvp in queuedData)
+            {
+                var (key, value) = kvp;
 
+                if (value.transaction is null)
+                    continue;
+                
+                string id = value.transaction.GetId();
+
+                if (!transactionIds.ContainsKey(id))
+                {
+                    Monitor.Log($"Log unique {id}");
+                    transactionIds.Add(id, kvp);
+                }
+                else if (value.transaction.notes.Count > transactionIds[id].Value.transaction.notes.Count)
+                {
+                    Monitor.Log($"Log removed {transactionIds[id].Key.displayName} {id} | {value.transaction.notes.Count} > {transactionIds[id].Value.transaction.notes.Count} == true");
+                    removeQueue.Add(transactionIds[id].Key);
+                }
+                else
+                {
+                    Monitor.Log($"Log removed {key.displayName} {id} | {value.transaction.notes.Count} > {transactionIds[id].Value.transaction.notes.Count} == false");
+                    removeQueue.Add(key);
+                }
+            }
+
+            // Remove duplicates
+            foreach (var farmer in removeQueue)
+            {
+                queuedData[farmer] = (0, null);
+            }
+
+            // Write
             foreach (var (farmer, data) in queuedData)
             {
-                if (data.Transaction is null)
+                if (data.transaction is null)
                     continue;
 
                 if (!Helper.ShouldTrack(farmer))
                     continue;
 
-                if (Game1.ticks < data.Ticks + 1)
+                if (Game1.ticks < data.ticks + 1)
                     continue;
 
-                farmer.AddTransaction(data.Transaction);
+                Monitor.Log($"Adding {farmer.displayName} {data.transaction.GetId()}");
+
+                farmer.AddTransaction(data.transaction);
                 queuedData[farmer] = (0, null);
-                hasModifiedTransactions = true;
             }
 
-            if (!hasModifiedTransactions)
-                return;
-
-            Dictionary<string, Transaction> transactionIds = new Dictionary<string, Transaction>();
+            /*Dictionary<string, Transaction> transactionIds = new Dictionary<string, Transaction>();
             Dictionary<Farmer, List<Transaction>> transactions = new Dictionary<Farmer, List<Transaction>>();
             Dictionary<Farmer, List<Transaction>> removeQueue = new Dictionary<Farmer, List<Transaction>>();
 
@@ -112,7 +146,7 @@ namespace OGJTransactions.Framework
                 {
                     farmer.SetTransactions(value);
                 }
-            }
+            }*/
         }
 
         // Event Utils //
@@ -181,12 +215,12 @@ namespace OGJTransactions.Framework
 
         public void SetTransactionFromArgs(MoneyChangedEventArgs args)
         {
-            queuedData[args.Player].Transaction.BeforeMoney = args.BeforeMoney;
-            queuedData[args.Player].Transaction.AfterMoney = args.AfterMoney;
+            queuedData[args.Player].transaction.BeforeMoney = args.BeforeMoney;
+            queuedData[args.Player].transaction.AfterMoney = args.AfterMoney;
 
             Monitor.Log($"| {args.Player.displayName, -16} |", LogLevel.Info);
-            Monitor.Log($"{queuedData[args.Player].Transaction.dateTime.ToLocaleString()} {queuedData[args.Player].Transaction.dateTime.ToTimeString()}", LogLevel.Info);
-            Monitor.Log($"Before: {queuedData[args.Player].Transaction.BeforeMoney} After: {queuedData[args.Player].Transaction.AfterMoney} Difference: {queuedData[args.Player].Transaction.AfterMoney - queuedData[args.Player].Transaction.BeforeMoney}", LogLevel.Info);
+            Monitor.Log($"{queuedData[args.Player].transaction.dateTime.ToLocaleString()} {queuedData[args.Player].transaction.dateTime.ToTimeString()}", LogLevel.Info);
+            Monitor.Log($"Before: {queuedData[args.Player].transaction.BeforeMoney} After: {queuedData[args.Player].transaction.AfterMoney} Difference: {queuedData[args.Player].transaction.AfterMoney - queuedData[args.Player].transaction.BeforeMoney}", LogLevel.Info);
         }
 
         public void DefaultIfNull(Farmer key)
@@ -194,14 +228,14 @@ namespace OGJTransactions.Framework
             if (!queuedData.ContainsKey(key))
                 queuedData.Add(key, (Game1.ticks, new Transaction()));
 
-            if (queuedData[key].Transaction is null)
+            if (queuedData[key].transaction is null)
                 queuedData[key] = (Game1.ticks, new Transaction());
         }
 
         public void AddNote(Farmer key, string note)
         {
             Monitor.Log($"{key.displayName} {note}", LogLevel.Info);
-            queuedData[key].Transaction.notes.Add(note);
+            queuedData[key].transaction.notes.Add(note);
         }
     }
 }

@@ -1,15 +1,11 @@
 ﻿using System;
-using System.Collections.Generic;
-using StardewValley;
 using StardewModdingAPI;
-using StardewModdingAPI.Events;
-using OGJTransactions.Framework.Events;
 
 
 namespace OGJTransactions.Framework.Trackers
 {
     /// <summary>
-    /// Tracker.
+    /// Base class for all trackers.
     /// </summary>
     public abstract class Tracker<TEventArgs>
     {

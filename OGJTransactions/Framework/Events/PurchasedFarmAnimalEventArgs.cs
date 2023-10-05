@@ -1,15 +1,16 @@
-﻿using System;
-using System.Collections.Generic;
-using StardewValley;
-using StardewModdingAPI;
-using StardewModdingAPI.Events;
-using OGJTransactions.Framework.Events;
+﻿using StardewValley;
 
 
 namespace OGJTransactions.Framework.Events
 {
+    /// <summary>
+    /// Purchased farm animal event arguments.
+    /// </summary>
     public class PurchasedFarmAnimalEventArgs : MoneyChangedEventArgs
     {
+        /// <summary>
+        /// The purchased animal.
+        /// </summary>
         public readonly FarmAnimal PurchasedAnimal;
 
         public PurchasedFarmAnimalEventArgs(Farmer Player, int AfterMoney, int BeforeMoney, FarmAnimal PurchasedAnimal)

@@ -7,7 +7,7 @@ using Newtonsoft.Json;
 namespace OGJTransactions.Framework
 {
     /// <summary>
-    /// Extensions for StardewValley.Farmer for manipulating transaction history.
+    /// Extensions in StardewValley.Farmer for manipulating transaction history.
     /// </summary>
     static class TransactionFarmerExtensions
     {

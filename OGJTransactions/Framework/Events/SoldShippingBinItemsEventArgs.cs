@@ -1,15 +1,17 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using StardewValley;
-using StardewModdingAPI;
-using StardewModdingAPI.Events;
-using OGJTransactions.Framework.Events;
 
 
 namespace OGJTransactions.Framework.Events
 {
+    /// <summary>
+    /// Sold shipping bin items event arguments.
+    /// </summary>
     public class SoldShippingBinItemsEventArgs : MoneyChangedEventArgs
     {
+        /// <summary>
+        /// The shipped items.
+        /// </summary>
         public readonly IEnumerable<Item> ShippedItems;
 
         public SoldShippingBinItemsEventArgs(Farmer Player, int AfterMoney, int BeforeMoney, IEnumerable<Item> ShippedItems)

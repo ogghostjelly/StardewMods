@@ -8,6 +8,7 @@ namespace OGJTransactions.Framework.Models
 {
     /// <summary>
     /// StardewModdingAPI.Utilities.SDate but includes timeOfDay and gameTimeInterval.
+    /// Works on Stardew Valley time.
     /// </summary>
     public class SDateTime : SDate
     {
@@ -36,11 +37,21 @@ namespace OGJTransactions.Framework.Models
         }
 
 
+        /// <summary>
+        /// Get an SDateTime from an SDate.
+        /// </summary>
+        /// <returns>The ate time from SD ate.</returns>
+        /// <param name="sdate">Sdate.</param>
         private static SDateTime SDateTimeFromSDate(SDate sdate)
         {
+            // hack serialize the SDate and deserialize it as an SDateTime to convert it.
             return JsonConvert.DeserializeObject<SDateTime>(JsonConvert.SerializeObject(sdate));
         }
 
+        /// <summary>
+        /// Get the current time as an SDateTime.
+        /// </summary>
+        /// <returns>The now.</returns>
         public static new SDateTime Now()
         {
             SDateTime sdatetime = SDateTimeFromSDate(SDate.Now());
@@ -48,7 +59,7 @@ namespace OGJTransactions.Framework.Models
             sdatetime.gameTimeInterval = Game1.gameTimeInterval;
             return sdatetime;
         }
-
+        
         public static SDateTime From(WorldDate date, int _timeOfDay, int _gameTimeInterval = 0)
         {
             SDateTime sdatetime = SDateTimeFromSDate(SDate.From(date));
@@ -56,7 +67,7 @@ namespace OGJTransactions.Framework.Models
             sdatetime.gameTimeInterval = _gameTimeInterval;
             return sdatetime;
         }
-
+        
         public static SDateTime FromDaysSinceStart(int daysSinceStart, int _timeOfDay, int _gameTimeInterval = 0)
         {
             SDateTime sdatetime = SDateTimeFromSDate(SDate.FromDaysSinceStart(daysSinceStart));
@@ -65,7 +76,12 @@ namespace OGJTransactions.Framework.Models
             return sdatetime;
         }
 
-        
+
+        /// <summary>
+        /// Returns the current time as a string
+        /// e.g "6:34"
+        /// </summary>
+        /// <returns>The time string.</returns>
         public string ToTimeString()
         {
             string output = $"{timeOfDay + (int)((float)gameTimeInterval / MillisecondsPerInterval * IntervalLengthInMins)}";

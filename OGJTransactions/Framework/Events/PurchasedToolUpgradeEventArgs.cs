@@ -1,13 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using StardewValley;
-using StardewModdingAPI;
-using StardewModdingAPI.Events;
-using OGJTransactions.Framework.Trackers;
 
 
 namespace OGJTransactions.Framework.Events
 {
+    /// <summary>
+    /// Purchased tool upgrade event arguments.
+    /// </summary>
     public class PurchasedToolUpgradeEventArgs : InventoryExchangedEventArgs
     {
         public PurchasedToolUpgradeEventArgs(Farmer Player, int AfterMoney, int BeforeMoney, IEnumerable<(Item Item, int Amount)> ItemChange)

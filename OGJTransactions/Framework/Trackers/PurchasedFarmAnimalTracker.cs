@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using StardewValley;
+﻿using StardewValley;
 using StardewValley.Buildings;
 using StardewValley.Locations;
 using StardewModdingAPI;

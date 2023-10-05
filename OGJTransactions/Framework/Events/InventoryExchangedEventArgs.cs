@@ -1,15 +1,17 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using StardewValley;
-using StardewModdingAPI;
-using StardewModdingAPI.Events;
-using OGJTransactions.Framework.Events;
 
 
 namespace OGJTransactions.Framework.Events
 {
+    /// <summary>
+    /// Inventory exchanged event arguments.
+    /// </summary>
     public class InventoryExchangedEventArgs : MoneyChangedEventArgs
     {
+        /// <summary>
+        /// The items that changed in the inventory when the event fired.
+        /// </summary>
         public readonly IEnumerable<(Item Item, int Amount)> ItemChange;
 
         public InventoryExchangedEventArgs(

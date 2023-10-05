@@ -5,6 +5,10 @@ using StardewModdingAPI;
 
 namespace OGJTransactions.Framework
 {
+    /// <summary>
+    /// Manager for console commands.
+    /// Should only ever be one instance of this.
+    /// </summary>
     internal class ConsoleCommands
     {
         protected IModHelper Helper;

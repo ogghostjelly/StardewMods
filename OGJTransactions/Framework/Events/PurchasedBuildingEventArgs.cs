@@ -1,14 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using StardewValley;
 using StardewValley.Buildings;
-using StardewModdingAPI;
-using StardewModdingAPI.Events;
-using OGJTransactions.Framework.Events;
 
 
 namespace OGJTransactions.Framework.Events
 {
+    /// <summary>
+    /// Purchased building event arguments.
+    /// </summary>
     public class PurchasedBuildingEventArgs : InventoryExchangedEventArgs
     {
         /// <summary>

@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using StardewValley;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
@@ -73,7 +72,7 @@ namespace OGJTransactions.Framework.Trackers
                 return;
 
             OnFired(new InventoryExchangedEventArgs(
-                Player: lastMoney.Data.Player,
+                Player: lastInventory.Data.Player,
                 AfterMoney: lastMoney.Data.AfterMoney,
                 BeforeMoney: lastMoney.Data.BeforeMoney,
                 ItemChange: itemChange));

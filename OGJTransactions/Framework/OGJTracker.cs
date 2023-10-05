@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using StardewModdingAPI;
 using OGJTransactions.Framework.Events;
 using OGJTransactions.Framework.Trackers;

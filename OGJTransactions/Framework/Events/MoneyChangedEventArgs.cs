@@ -1,12 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using StardewValley;
-using StardewModdingAPI;
-using StardewModdingAPI.Events;
+﻿using StardewValley;
 
 
 namespace OGJTransactions.Framework.Events
 {
+    /// <summary>
+    /// Money changed event arguments.
+    /// </summary>
     public class MoneyChangedEventArgs
     {
         /// <summary>
