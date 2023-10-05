@@ -32,5 +32,10 @@ namespace OGJTransactions.Framework.Models
         {
             dateTime = SDateTime.From(Game1.Date, Game1.timeOfDay);
         }
+
+        public string GetId()
+        {
+            return $"{dateTime.DaysSinceStart}:{dateTime.timeOfDay}:{dateTime.gameTimeInterval}:{BeforeMoney}:{AfterMoney}";
+        }
     }
 }

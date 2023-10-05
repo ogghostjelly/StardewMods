@@ -1,10 +1,10 @@
 ﻿using System.Collections.Generic;
 using StardewValley;
+using OGJTransactions.Framework.Models;
 using Newtonsoft.Json;
-using System;
 
 
-namespace OGJTransactions.Framework.Models
+namespace OGJTransactions.Framework
 {
     /// <summary>
     /// Extensions for StardewValley.Farmer for manipulating transaction history.
@@ -56,7 +56,7 @@ namespace OGJTransactions.Framework.Models
         public static List<Transaction> GetTransactions(this Farmer farmer)
         {
             farmer.ValidateTransactions();
-            return JsonConvert.DeserializeObject<List<Transaction>>(Game1.player.modData[dataKey]);
+            return JsonConvert.DeserializeObject<List<Transaction>>(farmer.modData[dataKey]);
         }
 
         /// <summary>

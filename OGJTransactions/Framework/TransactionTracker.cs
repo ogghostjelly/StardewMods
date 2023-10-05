@@ -10,21 +10,19 @@ using OGJTransactions.Framework.Events;
 namespace OGJTransactions.Framework
 {
     /// <summary>
-    /// Adds transactions to a player depending on things happening in-game.
+    /// Adds transactions to players depending on things happening in-game.
     /// </summary>
     public class TransactionTracker
     {
-        public Farmer Player;
-        public Func<bool> canTrack;
         protected IModHelper Helper;
         protected IMonitor Monitor;
         internal ModEntry ModInstance;
 
-        private (int Ticks, Transaction Transaction) queuedData = (-1, null);
+        private readonly Dictionary<Farmer, (int Ticks, Transaction Transaction)> queuedData
+            = new Dictionary<Farmer, (int Ticks, Transaction Transaction)>();
 
-        internal TransactionTracker(Farmer player, ModEntry mod)
+        internal TransactionTracker(ModEntry mod)
         {
-            this.Player = player;
             this.Helper = mod.Helper;
             this.Monitor = mod.Monitor;
             this.ModInstance = mod;
@@ -41,50 +39,101 @@ namespace OGJTransactions.Framework
             OGJTracker.SoldShippingBinItems += HandleMoneyChangedEvent;
         }
 
+        // Tick //
+
         private void OnUpdateTicked(object sender, UpdateTickedEventArgs args)
         {
             if (!Context.IsWorldReady)
                 return;
 
-            if (queuedData.Transaction is null)
+            bool hasModifiedTransactions = false;
+
+            foreach (var (farmer, data) in queuedData)
+            {
+                if (data.Transaction is null)
+                    continue;
+
+                if (!Helper.ShouldTrack(farmer))
+                    continue;
+
+                if (Game1.ticks < data.Ticks + 1)
+                    continue;
+
+                farmer.AddTransaction(data.Transaction);
+                queuedData[farmer] = (0, null);
+                hasModifiedTransactions = true;
+            }
+
+            if (!hasModifiedTransactions)
                 return;
 
-            if (!canTrack())
-                return;
+            Dictionary<string, Transaction> transactionIds = new Dictionary<string, Transaction>();
+            Dictionary<Farmer, List<Transaction>> transactions = new Dictionary<Farmer, List<Transaction>>();
+            Dictionary<Farmer, List<Transaction>> removeQueue = new Dictionary<Farmer, List<Transaction>>();
 
-            if (Game1.ticks < queuedData.Ticks + 1)
-                return;
+            // Find duplicates
+            foreach (Farmer farmer in Game1.getOnlineFarmers())
+            {
+                transactions.Add(farmer, farmer.GetTransactions());
+                removeQueue.Add(farmer, new List<Transaction>());
 
-            Player.AddTransaction(queuedData.Transaction);
-            queuedData.Transaction = null;
+                foreach (Transaction transaction in transactions[farmer])
+                {
+                    string id = transaction.GetId();
+
+                    if (!transactionIds.ContainsKey(id))
+                    {
+                        transactionIds.Add(id, transaction);
+                    }
+                    else if (transaction.notes.Count > transactionIds[id].notes.Count)
+                    {
+                        removeQueue[farmer].Add(transactionIds[id]);
+                    }
+                    else
+                    {
+                        removeQueue[farmer].Add(transaction);
+                    }
+                }
+            }
+
+            // Remove Duplicates
+            foreach (var (farmer, value) in removeQueue)
+            {
+                foreach (Transaction transaction in value)
+                {
+                    transactions[farmer].Remove(transaction);
+                }
+            }
+
+            // Write
+            foreach (var (farmer, value) in transactions)
+            {
+                if (Helper.ShouldTrack(farmer))
+                {
+                    farmer.SetTransactions(value);
+                }
+            }
         }
+
+        // Event Utils //
 
         private void OnMoneyChanged(object sender, MoneyChangedEventArgs args)
         {
-            if (Game1.player.team.useSeparateWallets.Value && args.Player != Player)
-                return;
-
-            ValidateQueuedData();
-            queuedData.Transaction.BeforeMoney = args.BeforeMoney;
-            queuedData.Transaction.AfterMoney = args.AfterMoney;
-
-            Monitor.Log($"{queuedData.Transaction.dateTime.ToLocaleString()} {queuedData.Transaction.dateTime.ToTimeString()}", LogLevel.Info);
-            Monitor.Log($"Before: {queuedData.Transaction.BeforeMoney} After: {queuedData.Transaction.AfterMoney} Difference: {queuedData.Transaction.AfterMoney - queuedData.Transaction.BeforeMoney}", LogLevel.Info);
+            DefaultIfNull(args.Player);
+            SetTransactionFromArgs(args);
         }
 
         private void HandleMoneyChangedEvent(object sender, MoneyChangedEventArgs args)
         {
-            if (args.Player != Player)
-                return;
+            DefaultIfNull(args.Player);
 
-            ValidateQueuedData();
             if (args is SoldShippingBinItemsEventArgs)
             {
                 SoldShippingBinItemsEventArgs e = (SoldShippingBinItemsEventArgs)args;
                 foreach (var item in e.ShippedItems)
                 {
                     // e.g Shipped 'Stone' 4
-                    QueuedTransactionAddNote($"Shipped '{item.DisplayName}' {item.Stack}");
+                    AddNote(args.Player, $"Shipped '{item.DisplayName}' {item.Stack}");
                 }
             }
 
@@ -92,7 +141,7 @@ namespace OGJTransactions.Framework
             {
                 PurchasedFarmAnimalEventArgs e = (PurchasedFarmAnimalEventArgs)args;
                 // e.g Purchased 'Brown Chicken'
-                QueuedTransactionAddNote($"Purchased '{e.PurchasedAnimal.displayType}'");
+                AddNote(args.Player, $"Purchased '{e.PurchasedAnimal.displayType}'");
             }
 
             if (args is InventoryExchangedEventArgs)
@@ -101,7 +150,7 @@ namespace OGJTransactions.Framework
                 foreach ((Item Item, int Amount) value in e.ItemChange)
                 {
                     // e.g 'Wood' +125
-                    QueuedTransactionAddNote($"'{value.Item.DisplayName}' {value.Amount.ToString("+#,#;-#,#")}");
+                    AddNote(args.Player, $"'{value.Item.DisplayName}' {value.Amount.ToString("+#,#;-#,#")}");
                 }
             }
 
@@ -111,33 +160,48 @@ namespace OGJTransactions.Framework
                 foreach (var building in e.BuildingsPurchased)
                 {
                     // e.g Purchased 'Small Coop'
-                    QueuedTransactionAddNote($"Purchased '{building.buildingType}'");
+                    AddNote(args.Player, $"Purchased '{building.buildingType}'");
                 }
             }
 
             if (args is PurchasedHouseUpgradeEventArgs)
             {
                 // e.g Purchased 'House Upgrade 0'
-                QueuedTransactionAddNote($"Purchased 'House Upgrade {args.Player.HouseUpgradeLevel}'");
+                AddNote(args.Player, $"Purchased 'House Upgrade {args.Player.HouseUpgradeLevel}'");
             }
 
             if (args is PurchasedToolUpgradeEventArgs)
             {
                 // e.g Purchased 'Copper Axe Upgrade'
-                QueuedTransactionAddNote($"Purchased '{args.Player.toolBeingUpgraded.Value.DisplayName} Upgrade'");
+                AddNote(args.Player, $"Purchased '{args.Player.toolBeingUpgraded.Value.DisplayName} Upgrade'");
             }
         }
 
-        private void ValidateQueuedData()
+        // Utils //
+
+        public void SetTransactionFromArgs(MoneyChangedEventArgs args)
         {
-            if (queuedData.Transaction is null)
-                queuedData = (Game1.ticks, new Transaction());
+            queuedData[args.Player].Transaction.BeforeMoney = args.BeforeMoney;
+            queuedData[args.Player].Transaction.AfterMoney = args.AfterMoney;
+
+            Monitor.Log($"| {args.Player.displayName, -16} |", LogLevel.Info);
+            Monitor.Log($"{queuedData[args.Player].Transaction.dateTime.ToLocaleString()} {queuedData[args.Player].Transaction.dateTime.ToTimeString()}", LogLevel.Info);
+            Monitor.Log($"Before: {queuedData[args.Player].Transaction.BeforeMoney} After: {queuedData[args.Player].Transaction.AfterMoney} Difference: {queuedData[args.Player].Transaction.AfterMoney - queuedData[args.Player].Transaction.BeforeMoney}", LogLevel.Info);
         }
 
-        private void QueuedTransactionAddNote(string note)
+        public void DefaultIfNull(Farmer key)
         {
-            Monitor.Log($"{note}");
-            queuedData.Transaction.notes.Add(note);
+            if (!queuedData.ContainsKey(key))
+                queuedData.Add(key, (Game1.ticks, new Transaction()));
+
+            if (queuedData[key].Transaction is null)
+                queuedData[key] = (Game1.ticks, new Transaction());
+        }
+
+        public void AddNote(Farmer key, string note)
+        {
+            Monitor.Log($"{key.displayName} {note}", LogLevel.Info);
+            queuedData[key].Transaction.notes.Add(note);
         }
     }
 }

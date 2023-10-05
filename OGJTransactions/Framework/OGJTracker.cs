@@ -8,7 +8,7 @@ using OGJTransactions.Framework.Trackers;
 namespace OGJTransactions.Framework
 {
     /// <summary>
-    /// Static class of certain in-game events.
+    /// Static repository of <c>Tracker.Fired</c> events.
     /// </summary>
     public static class OGJTracker
     {
