@@ -8,21 +8,20 @@ namespace OGJTransactions.Framework.Events
     /// <summary>
     /// Purchased building event arguments.
     /// </summary>
-    public class PurchasedBuildingEventArgs : InventoryExchangedEventArgs
+    public class BuildingPurchasedEventArgs : InventoryExchangeEventArgs 
     {
         /// <summary>
-        /// The purchased building.
+        /// The purchased buildings.
         /// </summary>
         public readonly IEnumerable<Building> BuildingsPurchased;
 
-
-        public PurchasedBuildingEventArgs(
+        public BuildingPurchasedEventArgs(
             Farmer Player,
             int AfterMoney,
             int BeforeMoney,
-            IEnumerable<(Item Item, int Amount)> ItemChange,
+            IEnumerable<InventoryModifiedEventArgs> InventoryModifications,
             IEnumerable<Building> BuildingsPurchased
-            ) : base(Player, AfterMoney, BeforeMoney, ItemChange)
+            ) : base(Player, AfterMoney, BeforeMoney, InventoryModifications)
         {
             this.BuildingsPurchased = BuildingsPurchased;
         }

@@ -37,31 +37,34 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Framework\Models\SDateTime.cs" />
     <Compile Include="Framework\Models\Transaction.cs" />
-    <Compile Include="Framework\TransactionTracker.cs" />
     <Compile Include="Framework\Extensions\HelperTrackerExtensions.cs" />
     <Compile Include="Framework\Extensions\FarmerTransactionExtensions.cs" />
     <Compile Include="Framework\Extensions\KeyValuePairExtensions.cs" />
     <Compile Include="Framework\ConsoleCommands.cs" />
-    <Compile Include="Framework\Trackers\InventoryExchangedTracker.cs" />
+    <Compile Include="Framework\Trackers\InventoryExchangeTracker.cs" />
     <Compile Include="Framework\Trackers\MoneyChangedTracker.cs" />
-    <Compile Include="Framework\Trackers\PurchasedBuildingTracker.cs" />
-    <Compile Include="Framework\Trackers\PurchasedFarmAnimalTracker.cs" />
-    <Compile Include="Framework\Trackers\PurchasedHouseUpgradeTracker.cs" />
-    <Compile Include="Framework\Trackers\PurchasedToolUpgradeTrackre.cs" />
-    <Compile Include="Framework\Trackers\SoldShippingBinItemsTracker.cs" />
     <Compile Include="Framework\Trackers\Tracker.cs" />
-    <Compile Include="Framework\Events\InventoryExchangedEventArgs.cs" />
+    <Compile Include="Framework\Trackers\InventoryModifiedTracker.cs" />
+    <Compile Include="Framework\Events\InventoryModifiedEventArgs.cs" />
     <Compile Include="Framework\Events\MoneyChangedEventArgs.cs" />
-    <Compile Include="Framework\Events\PurchasedBuildingEventArgs.cs" />
-    <Compile Include="Framework\Events\PurchasedFarmAnimalEventArgs.cs" />
-    <Compile Include="Framework\Events\PurchasedHouseUpgradeEventArgs.cs" />
-    <Compile Include="Framework\Events\PurchasedToolUpgradeEventArgs.cs" />
-    <Compile Include="Framework\Events\SoldShippingBinItemsEventArgs.cs" />
-    <Compile Include="Framework\OGJTracker.cs" />
+    <Compile Include="Framework\Extensions.cs" />
+    <Compile Include="Framework\Events\InventoryExchangeEventArgs.cs" />
+    <Compile Include="Framework\Trackers\ShippingBinItemsSoldTracker.cs" />
+    <Compile Include="Framework\Events\ShippingBinItemsSoldEventArgs.cs" />
+    <Compile Include="Framework\Trackers\HouseUpgradePurchasedTracker.cs" />
+    <Compile Include="Framework\Events\HouseUpgradePurchasedEventArgs.cs" />
+    <Compile Include="Framework\Trackers\ToolUpgradePurchasedTracker.cs" />
+    <Compile Include="Framework\Events\ToolUpgradePurchasedEventArgs.cs" />
+    <Compile Include="Framework\Trackers\BuildingPurchasedTracker.cs" />
+    <Compile Include="Framework\Events\BuildingPurchasedEventArgs.cs" />
+    <Compile Include="Framework\Events\FarmAnimalPurchasedEventArgs.cs" />
+    <Compile Include="Framework\Trackers\FarmAnimalPurchasedTracker.cs" />
+    <Compile Include="Framework\DebugPrinter.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
     <None Include="manifest.json" />
+    <None Include="TestLogs\Log0.txt" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Framework\" />

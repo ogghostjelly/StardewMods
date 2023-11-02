@@ -7,14 +7,14 @@ namespace OGJTransactions.Framework.Events
     /// <summary>
     /// Sold shipping bin items event arguments.
     /// </summary>
-    public class SoldShippingBinItemsEventArgs : MoneyChangedEventArgs
+    public class ShippingBinItemsSoldEventArgs : MoneyChangedEventArgs
     {
         /// <summary>
         /// The shipped items.
         /// </summary>
         public readonly IEnumerable<Item> ShippedItems;
 
-        public SoldShippingBinItemsEventArgs(Farmer Player, int AfterMoney, int BeforeMoney, IEnumerable<Item> ShippedItems)
+        public ShippingBinItemsSoldEventArgs(Farmer Player, int AfterMoney, int BeforeMoney, IEnumerable<Item> ShippedItems)
             : base(Player, AfterMoney, BeforeMoney)
         {
             this.ShippedItems = ShippedItems;

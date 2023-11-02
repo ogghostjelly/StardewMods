@@ -1,4 +1,6 @@
-﻿using StardewValley;
+﻿using System;
+using StardewValley;
+using OGJTransactions.Framework.Events;
 
 
 namespace OGJTransactions.Framework.Events
@@ -6,10 +8,11 @@ namespace OGJTransactions.Framework.Events
     /// <summary>
     /// Money changed event arguments.
     /// </summary>
-    public class MoneyChangedEventArgs
+    public class MoneyChangedEventArgs : EventArgs
     {
         /// <summary>
         /// The player who's money changed.
+        /// Is null when using shared money.
         /// </summary>
         public readonly Farmer Player;
         /// <summary>
@@ -20,6 +23,7 @@ namespace OGJTransactions.Framework.Events
         /// How much money the player had before it changed.
         /// </summary>
         public readonly int BeforeMoney;
+
 
         public MoneyChangedEventArgs(Farmer Player, int AfterMoney, int BeforeMoney)
         {

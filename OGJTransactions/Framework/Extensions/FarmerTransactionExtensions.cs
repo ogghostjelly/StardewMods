@@ -2,6 +2,7 @@
 using StardewValley;
 using OGJTransactions.Framework.Models;
 using Newtonsoft.Json;
+using StardewModdingAPI;
 
 
 namespace OGJTransactions.Framework
@@ -14,7 +15,7 @@ namespace OGJTransactions.Framework
         /// <summary>
         /// Where in modData the transaction history is stored.
         /// </summary>
-        public static string dataKey = "money-history-data";
+        public static string dataKey = $"money-history-data";
 
 
         /// <summary>

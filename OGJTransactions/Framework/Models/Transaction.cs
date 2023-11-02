@@ -30,7 +30,7 @@ namespace OGJTransactions.Framework.Models
         
         public Transaction()
         {
-            dateTime = SDateTime.From(Game1.Date, Game1.timeOfDay);
+            dateTime = SDateTime.Now();
         }
 
         public string GetId()

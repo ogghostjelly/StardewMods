@@ -9,6 +9,7 @@ namespace OGJTransactions.Framework.Trackers
 {
     /// <summary>
     /// Detect when a <c>Farmer</c>'s money changes.
+    /// Fires for every player if using shared money.
     /// </summary>
     public class MoneyChangedTracker : Tracker<MoneyChangedEventArgs>
     {
