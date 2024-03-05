@@ -19,7 +19,7 @@ namespace OGJTransactions.Framework.Trackers
         public InventoryModifiedTracker(IModHelper Helper, IMonitor Monitor)
             : base(Helper, Monitor)
         {
-            Helper.ConnectFarmerInitialize(InitializeFarmer);
+            FarmerInitializer.Connect(InitializeFarmer);
         }
 
         private void InitializeFarmer(Farmer farmer)
@@ -53,39 +53,25 @@ namespace OGJTransactions.Framework.Trackers
             UpdateConnection(farmer, index, oldValue, newValue);
 
             OnFired(new InventoryModifiedEventArgs(
-                Player: farmer,
-                Index: index,
-                OldItem: oldValue,
-                NewItem: newValue,
-                OldStack: oldValue != null ? oldValue.Stack : -1,
-                NewStack: newValue != null ? newValue.Stack : -1,
-                QuantityChanged: false));
+                player: farmer,
+                index: index,
+                oldItem: oldValue,
+                newItem: newValue,
+                oldStack: oldValue != null ? oldValue.Stack : -1,
+                newStack: newValue != null ? newValue.Stack : -1,
+                quantityChanged: false));
         }
 
         private void InventoryItemStackChanged(Farmer farmer, int index, Item oldItem, Item newItem, int oldStack, int newStack)
         {
             OnFired(new InventoryModifiedEventArgs(
-                Player: farmer,
-                Index: index,
-                OldItem: oldItem,
-                NewItem: newItem,
-                OldStack: oldStack,
-                NewStack: newStack,
-                QuantityChanged: true));
-        }
-
-        private new void OnFired(InventoryModifiedEventArgs args)
-        {
-            // Causes problems if the error propogates into sdv source code
-            // so we catch it here and print it
-            try
-            {
-                base.OnFired(args);
-            }
-            catch (Exception e)
-            {
-                Monitor.Log(e.ToString(), LogLevel.Error);
-            }
+                player: farmer,
+                index: index,
+                oldItem: oldItem,
+                newItem: newItem,
+                oldStack: oldStack,
+                newStack: newStack,
+                quantityChanged: true));
         }
     }
 }

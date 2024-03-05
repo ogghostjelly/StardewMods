@@ -1,35 +1,25 @@
 ﻿using System;
 using StardewValley;
-using OGJTransactions.Framework.Events;
-
 
 namespace OGJTransactions.Framework.Events
 {
-    /// <summary>
-    /// Money changed event arguments.
-    /// </summary>
     public class MoneyChangedEventArgs : EventArgs
     {
-        /// <summary>
-        /// The player who's money changed.
-        /// Is null when using shared money.
-        /// </summary>
+        /// <summary>The player who's money changed. Is null when using shared money.</summary>
         public readonly Farmer Player;
-        /// <summary>
-        /// How much money the player had after it changed.
-        /// </summary>
-        public readonly int AfterMoney;
-        /// <summary>
-        /// How much money the player had before it changed.
-        /// </summary>
-        public readonly int BeforeMoney;
+        /// <summary>How much money the player had after it changed.</summary>
+        public readonly int NewMoney;
+        /// <summary>How much money the player had before it changed.</summary>
+        public readonly int OldMoney;
 
 
-        public MoneyChangedEventArgs(Farmer Player, int AfterMoney, int BeforeMoney)
+        public MoneyChangedEventArgs(Farmer player, int oldMoney, int newMoney)
         {
-            this.Player = Player;
-            this.AfterMoney = AfterMoney;
-            this.BeforeMoney = BeforeMoney;
+            this.Player = player;
+            this.OldMoney = oldMoney;
+            this.NewMoney = newMoney;
         }
+
+        public string ToDebugString() => $"Money Changed | {this.Player.Name} | {this.OldMoney} -> {this.NewMoney}";
     }
 }

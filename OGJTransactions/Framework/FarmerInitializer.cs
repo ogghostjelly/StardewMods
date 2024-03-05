@@ -1,30 +1,18 @@
 ﻿using System;
 using System.Collections.Generic;
-using StardewValley;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
-
+using StardewValley;
 
 namespace OGJTransactions.Framework
 {
-    internal static class DictionaryExtensions
-    {
-        public static TValue TryGet<TKey, TValue>(this IDictionary<TKey, TValue> dict, TKey key, TValue defaultValue = default(TValue))
-        {
-            if (dict.ContainsKey(key))
-                return dict[key];
-
-            return defaultValue;
-        }
-    }
-
-    internal static class FarmerInitializer
+    public static class FarmerInitializer
     {
         private static readonly List<Action<Farmer>> actions = new List<Action<Farmer>>();
         private static readonly HashSet<Farmer> hasSubscribed = new HashSet<Farmer>();
         private static bool hasInitialized = false;
 
-        private static void EnsureInitialized(IModHelper Helper)
+        internal static void Initialize(IModHelper Helper)
         {
             if (hasInitialized)
                 return;
@@ -57,12 +45,9 @@ namespace OGJTransactions.Framework
         /// Calls <paramref>action</paramref> once for every farmer.
         /// Including when they join the game.
         /// </summary>
-        /// <param name="Helper">Helper.</param>
         /// <param name="action">Action.</param>
-        public static void ConnectFarmerInitialize(this IModHelper Helper, Action<Farmer> action)
+        public static void Connect(Action<Farmer> action)
         {
-            EnsureInitialized(Helper);
-
             foreach (Farmer farmer in hasSubscribed)
             {
                 action(farmer);

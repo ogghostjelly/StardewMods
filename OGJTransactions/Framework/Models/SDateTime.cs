@@ -7,8 +7,8 @@ using Newtonsoft.Json;
 namespace OGJTransactions.Framework.Models
 {
     /// <summary>
-    /// StardewModdingAPI.Utilities.SDate but includes timeOfDay and gameTimeInterval.
-    /// Works on Stardew Valley time.
+    /// <see cref="SDate"/> but includes timeOfDay and gameTimeInterval.
+    /// Based on Stardew Valley's in-game time.
     /// </summary>
     public class SDateTime : SDate
     {

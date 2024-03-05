@@ -1,15 +1,10 @@
 ﻿<Properties>
-  <MonoDevelop.Ide.Workbench ActiveDocument="OGJTransactions/ModEntry.cs">
-    <Files>
-      <File FileName="OGJTransactions/ModEntry.cs" Line="151" Column="65" />
-    </Files>
+  <MonoDevelop.Ide.Workbench>
     <Pads>
       <Pad Id="ProjectPad">
         <State name="__root__">
           <Node name="StardewMods" expanded="True">
             <Node name="OGJTransactions" expanded="True">
-              <Node name="Framework" expanded="True" />
-              <Node name="TestLogs" expanded="True" />
               <Node name="ModEntry.cs" selected="True" />
             </Node>
           </Node>
@@ -20,7 +15,9 @@
   <MonoDevelop.Ide.DebuggingService.PinnedWatches />
   <MonoDevelop.Ide.Workspace ActiveConfiguration="Debug" />
   <MonoDevelop.Ide.DebuggingService.Breakpoints>
-    <BreakpointStore />
+    <BreakpointStore>
+      <Breakpoint file="/home/johnny/Desktop/Git/MonoDevelop/StardewMods/OGJTransactions/OGJTransactions.csproj" relfile="OGJTransactions/OGJTransactions.csproj" line="28" column="1" />
+    </BreakpointStore>
   </MonoDevelop.Ide.DebuggingService.Breakpoints>
   <MultiItemStartupConfigurations />
 </Properties>

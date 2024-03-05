@@ -1,45 +1,71 @@
 ﻿using System.Collections.Generic;
-using StardewValley;
+using Netcode;
+using OGJTransactions.Framework.Events;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
-using OGJTransactions.Framework.Events;
+using StardewValley;
 
 
 namespace OGJTransactions.Framework.Trackers
 {
     /// <summary>
-    /// Detect when a <c>Farmer</c>'s money changes.
-    /// Fires for every player if using shared money.
+    /// Tracks when a <see cref="Farmer"/>s money changes.
+    /// See also <seealso cref="MoneyChangedEventArgs"/>
     /// </summary>
     public class MoneyChangedTracker : Tracker<MoneyChangedEventArgs>
     {
-        private readonly Dictionary<Farmer, int> lastMoney = new Dictionary<Farmer, int>();
+        // Short explanation on how SDV stores money.
+        // SDV Stores the farmers money in 2 places: FarmerTeam.individualMoney and FarmerTeam.money
+        // The game will switch between these two storage spaces, depending on wether use separate wallets is on or not
+        
+        private Dictionary<long, NetFieldBase<int, NetIntDelta>.FieldChange> connections
+            = new Dictionary<long, NetFieldBase<int, NetIntDelta>.FieldChange>();
 
         public MoneyChangedTracker(IModHelper Helper, IMonitor Monitor) : base(Helper, Monitor)
         {
-            Helper.Events.GameLoop.UpdateTicked += OnUpdateTicked;
+            Helper.Events.GameLoop.SaveLoaded += GameLoop_SaveLoaded;
         }
 
-        private void OnUpdateTicked(object sender, UpdateTickedEventArgs args)
+        void GameLoop_SaveLoaded(object sender, SaveLoadedEventArgs e)
         {
-            if (!Context.IsWorldReady)
-                return;
+            Game1.player.team.individualMoney.OnValueAdded += IndividualMoney_OnValueAdded;
+            Game1.player.team.individualMoney.OnValueRemoved += IndividualMoney_OnValueRemoved;
+            Game1.player.team.money.fieldChangeEvent += Money_FieldChangeEvent;
 
-            foreach (Farmer farmer in Game1.getOnlineFarmers())
+            foreach (var kvp in Game1.player.team.individualMoney.Pairs)
             {
-                if (!lastMoney.ContainsKey(farmer))
-                    lastMoney.Add(farmer, farmer.Money);
-
-                if (farmer.Money - lastMoney[farmer] == 0)
-                    continue;
-
-                OnFired(new MoneyChangedEventArgs(
-                    Player: farmer,
-                    AfterMoney: farmer.Money,
-                    BeforeMoney: lastMoney[farmer]));
-
-                lastMoney[farmer] = farmer.Money;
+                IndividualMoney_OnValueAdded(kvp.Key, kvp.Value);
             }
         }
+
+        void IndividualMoney_OnValueAdded(long key, NetIntDelta value)
+        {
+            connections.Add(key, (field, oldValue, newValue) =>
+            {
+                OnFired(new MoneyChangedEventArgs(
+                    player: Game1.getFarmer(key),
+                    oldMoney: oldValue,
+                    newMoney: newValue
+                ));
+            });
+
+            value.fieldChangeEvent += connections[key];
+        }
+
+        void IndividualMoney_OnValueRemoved(long key, NetIntDelta value)
+        {
+            value.fieldChangeEvent -= connections[key];
+            connections.Remove(key);
+        }
+
+        void Money_FieldChangeEvent(NetIntDelta field, int oldValue, int newValue)
+        {
+            OnFired(new MoneyChangedEventArgs(
+                player: null,
+                oldMoney: oldValue,
+                newMoney: newValue
+            ));
+        }
+
     }
 }

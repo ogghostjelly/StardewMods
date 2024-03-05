@@ -1,26 +1,9 @@
 ﻿using System;
-using System.Collections.Generic;
 using StardewModdingAPI;
-using StardewModdingAPI.Events;
-using StardewValley;
 
 
 namespace OGJTransactions.Framework.Trackers
 {
-    // Includes some data and ticks, used a lot in many trackers.
-    internal class Data<T>
-    {
-        public readonly int ticks;
-        public readonly T data;
-
-        public Data(int ticks, T data)
-        {
-            this.ticks = ticks;
-            this.data = data;
-        }
-    }
-
-
     /// <summary>
     /// Base class for all trackers.
     /// </summary>
@@ -42,10 +25,19 @@ namespace OGJTransactions.Framework.Trackers
         /// <summary>
         /// Fires the tracker.
         /// </summary>
-        /// <param name="e">E.</param>
-        protected void OnFired(TEventArgs e)
+        /// <param name="args">Event args.</param>
+        protected void OnFired(TEventArgs args)
         {
-            Fired?.Invoke(this, e);
+            // Causes problems if the error propogates into sdv source code
+            // so we catch it here and print it
+            try
+            {
+                Fired?.Invoke(this, args);
+            }
+            catch (Exception e)
+            {
+                Monitor.Log(e.ToString(), LogLevel.Error);
+            }
         }
 
         protected Tracker(IModHelper Helper, IMonitor Monitor)
