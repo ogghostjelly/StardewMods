@@ -1,5 +1,6 @@
 ﻿using System;
 using Newtonsoft.Json;
+using OGJTransactions.Framework.Test;
 using StardewModdingAPI;
 using StardewValley;
 
@@ -16,6 +17,31 @@ namespace OGJTransactions.Framework
             Monitor = monitor;
 
             Helper.ConsoleCommands.Add("printtr", "Prints transactions", PrintTransactions);
+            Helper.ConsoleCommands.Add("transactions", "Views transactions", ViewTransactions);
+        }
+
+        private static void ViewTransactions(string name, string[] args)
+        {
+            Farmer player;
+
+            if (args.Length == 0)
+            {
+                player = Game1.player;
+            }
+            else
+            {
+                player = FuzzySearchFarmers(args[0]);
+
+                if (player == null)
+                {
+                    Monitor.Log("Couldn't find a player by that name!", LogLevel.Error);
+                    return;
+                }
+            }
+
+            Monitor.Log($"Showing transactions for {player.Name}.", LogLevel.Info);
+
+            Game1.activeClickableMenu = new TransactionLog(player);
         }
 
         private static void PrintTransactions(string name, string[] args)
@@ -42,7 +68,9 @@ namespace OGJTransactions.Framework
             foreach (var value in data)
             {
                 Monitor.Log($"| {player.Name, -27} |", LogLevel.Info);
-                foreach (string str in value.RepresentAsString())
+                Monitor.Log($"{value.Time.ToFullString()}", LogLevel.Info);
+                Monitor.Log($"{value.GetMoneySummary()}", LogLevel.Info);
+                foreach (string str in value.GetNotes())
                     Monitor.Log(str, LogLevel.Info);
             }
         }

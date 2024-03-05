@@ -29,11 +29,18 @@ namespace OGJTransactions.Framework.Models
             this.Time = SDateTime.Now();
         }
 
-        public IEnumerable<string> RepresentAsString()
+        public string GetTitle()
         {
-            yield return $"{this.Time.ToLocaleString()} at {this.Time.ToTimeString()}";
-            yield return $"{this.NewMoney - this.OldMoney:+0;-#}G, from {this.OldMoney:n0}G to {this.NewMoney:n0}G";
+            return $"${this.NewMoney - this.OldMoney: 0;-#}, {char.ToUpper(this.Time.Season.First())}{this.Time.Day}Y{this.Time.Year} at {this.Time.ToTimeString()}";
+        }
 
+        public string GetMoneySummary()
+        {
+            return $"${this.NewMoney - this.OldMoney:+0;-#}, from ${this.OldMoney:n0} to ${this.NewMoney:n0}";
+        }
+
+        public IEnumerable<string> GetNotes()
+        {
             foreach (var value in this.InventoryInfo)
             {
                 var change = value.NewStack - value.OldStack;

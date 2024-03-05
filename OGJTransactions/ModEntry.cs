@@ -11,6 +11,7 @@ using System.Linq;
 
 // All shop state is handled in the menu. WTF
 // AND SHOP MENUS ARE CLIENT ONLY!! WHYYY
+// Try patching the GetStock Utility methods
 
 namespace OGJTransactions
 {
@@ -49,9 +50,11 @@ namespace OGJTransactions
                     if (this.IsValid())
                     {
                         Monitor.Log($"{player.Name} made a transaction!", LogLevel.Info);
-                        foreach (string str in this.transaction.RepresentAsString())
+                        Monitor.Log($"{this.transaction.Time.ToFullString()}", LogLevel.Info);
+                        Monitor.Log($"{this.transaction.GetMoneySummary()}", LogLevel.Info);
+                        foreach (string str in this.transaction.GetNotes())
                             Monitor.Log(str, LogLevel.Info);
-
+                        
                         TransactionUtils.AddTransaction(player, this.transaction);
                     }
 
@@ -84,10 +87,16 @@ namespace OGJTransactions
 
             Helper.Events.GameLoop.UpdateTicked += GameLoop_UpdateTicked;
             Helper.Events.GameLoop.Saving += GameLoop_Saving;
+            Helper.Events.GameLoop.ReturnedToTitle += GameLoop_ReturnedToTitle;
         }
 
         void TickHandle(Action<DecayingData> action)
         {
+            if (!Context.IsWorldReady)
+            {
+                return;
+            }
+
             foreach (var key in data.Keys)
             {
                 action(data[key]);
@@ -127,6 +136,13 @@ namespace OGJTransactions
             {
                 obj.ticksLeft = 0;
             });
+        }
+
+        void GameLoop_ReturnedToTitle(object sender, ReturnedToTitleEventArgs e)
+        {
+            genericData = null;
+            genericOwner = null;
+            data.Clear();
         }
 
 

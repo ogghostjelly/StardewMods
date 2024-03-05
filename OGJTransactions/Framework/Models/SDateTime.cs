@@ -18,34 +18,21 @@ namespace OGJTransactions.Framework.Models
         public int timeOfDay;
         public int gameTimeInterval;
 
-
         public SDateTime()
             : base(1, "spring")
         {
         }
 
-        public SDateTime(int day, string season, int _timeOfDay, int _gameTimeInterval = 0) : base(day, season)
+        public SDateTime(int day, string season, int timeOfDay, int gameTimeInterval = 0) : base(day, season)
         {
-            timeOfDay = _timeOfDay;
-            gameTimeInterval = _gameTimeInterval;
+            this.timeOfDay = timeOfDay;
+            this.gameTimeInterval = gameTimeInterval;
         }
 
-        public SDateTime(int day, string season, int year, int _timeOfDay, int _gameTimeInterval = 0) : base(day, season, year)
+        public SDateTime(int day, string season, int year, int timeOfDay, int gameTimeInterval = 0) : base(day, season, year)
         {
-            timeOfDay = _timeOfDay;
-            gameTimeInterval = _gameTimeInterval;
-        }
-
-
-        /// <summary>
-        /// Get an SDateTime from an SDate.
-        /// </summary>
-        /// <returns>The ate time from SD ate.</returns>
-        /// <param name="sdate">Sdate.</param>
-        private static SDateTime SDateTimeFromSDate(SDate sdate)
-        {
-            // hack serialize the SDate and deserialize it as an SDateTime to convert it.
-            return JsonConvert.DeserializeObject<SDateTime>(JsonConvert.SerializeObject(sdate));
+            this.timeOfDay = timeOfDay;
+            this.gameTimeInterval = gameTimeInterval;
         }
 
         /// <summary>
@@ -54,26 +41,22 @@ namespace OGJTransactions.Framework.Models
         /// <returns>The now.</returns>
         public static new SDateTime Now()
         {
-            SDateTime sdatetime = SDateTimeFromSDate(SDate.Now());
-            sdatetime.timeOfDay = Game1.timeOfDay;
-            sdatetime.gameTimeInterval = Game1.gameTimeInterval;
-            return sdatetime;
+            return From(SDate.Now(), Game1.timeOfDay, Game1.gameTimeInterval);
         }
         
-        public static SDateTime From(WorldDate date, int _timeOfDay, int _gameTimeInterval = 0)
+        public static SDateTime From(WorldDate date, int timeOfDay, int gameTimeInterval = 0)
         {
-            SDateTime sdatetime = SDateTimeFromSDate(SDate.From(date));
-            sdatetime.timeOfDay = _timeOfDay;
-            sdatetime.gameTimeInterval = _gameTimeInterval;
-            return sdatetime;
+            return From(SDate.From(date), timeOfDay, gameTimeInterval);
         }
-        
-        public static SDateTime FromDaysSinceStart(int daysSinceStart, int _timeOfDay, int _gameTimeInterval = 0)
+
+        public static SDateTime From(SDate date, int timeOfDay, int gameTimeInterval = 0)
         {
-            SDateTime sdatetime = SDateTimeFromSDate(SDate.FromDaysSinceStart(daysSinceStart));
-            sdatetime.timeOfDay = _timeOfDay;
-            sdatetime.gameTimeInterval = _gameTimeInterval;
-            return sdatetime;
+            return new SDateTime(date.Day, date.Season, timeOfDay, gameTimeInterval);
+        }
+
+        public static SDateTime FromDaysSinceStart(int daysSinceStart, int timeOfDay, int gameTimeInterval = 0)
+        {
+            return From(SDate.FromDaysSinceStart(daysSinceStart), timeOfDay, gameTimeInterval);
         }
 
 
@@ -88,6 +71,10 @@ namespace OGJTransactions.Framework.Models
             return output.Insert(output.Length - 2, ":");
         }
 
+        public string ToFullString()
+        {
+            return $"{this.ToLocaleString()} at {this.ToTimeString()}";
+        }
 
         [Obsolete("Use From(WorldDate, int) instead.", true)]
         public static new SDateTime From(WorldDate date)
