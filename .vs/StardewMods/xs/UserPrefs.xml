@@ -5,7 +5,10 @@
         <State name="__root__">
           <Node name="StardewMods" expanded="True">
             <Node name="OGJTransactions" expanded="True">
-              <Node name="ModEntry.cs" selected="True" />
+              <Node name="Packages" expanded="True" />
+              <Node name="Framework" expanded="True">
+                <Node name="Models" expanded="True" />
+              </Node>
             </Node>
           </Node>
         </State>

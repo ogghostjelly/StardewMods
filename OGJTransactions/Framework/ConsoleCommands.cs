@@ -28,7 +28,7 @@ namespace OGJTransactions.Framework
             }
             else
             {
-                player = FuzzySearchOnlineFarmers(args[0]);
+                player = FuzzySearchFarmers(args[0]);
 
                 if (player == null)
                 {
@@ -47,9 +47,9 @@ namespace OGJTransactions.Framework
             }
         }
 
-        private static Farmer FuzzySearchOnlineFarmers(string name)
+        private static Farmer FuzzySearchFarmers(string name)
         {
-            foreach (Farmer player in Game1.getOnlineFarmers())
+            foreach (Farmer player in Game1.getAllFarmers())
             {
                 if (player.Name.StartsWith(name, StringComparison.OrdinalIgnoreCase))
                 {

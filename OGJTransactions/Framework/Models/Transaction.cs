@@ -42,7 +42,7 @@ namespace OGJTransactions.Framework.Models
 
             foreach (var value in this.SoldShippingBinItems)
             {
-                yield return $"Sold {value.Name} {value.Stack:+0;-#} in the shipping bin";
+                yield return $"Sold {value.Name} {-value.Stack:+0;-#} in the shipping bin";
             }
 
             foreach (var value in this.BoughtBuildings)

@@ -24,6 +24,7 @@ namespace OGJTransactions.Framework.Trackers
         public MoneyChangedTracker(IModHelper Helper, IMonitor Monitor) : base(Helper, Monitor)
         {
             Helper.Events.GameLoop.SaveLoaded += GameLoop_SaveLoaded;
+            Helper.Events.GameLoop.ReturnedToTitle += GameLoop_ReturnedToTitle;
         }
 
         void GameLoop_SaveLoaded(object sender, SaveLoadedEventArgs e)
@@ -37,6 +38,12 @@ namespace OGJTransactions.Framework.Trackers
                 IndividualMoney_OnValueAdded(kvp.Key, kvp.Value);
             }
         }
+
+        void GameLoop_ReturnedToTitle(object sender, ReturnedToTitleEventArgs e)
+        {
+            connections.Clear();
+        }
+
 
         void IndividualMoney_OnValueAdded(long key, NetIntDelta value)
         {

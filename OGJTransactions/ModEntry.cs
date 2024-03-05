@@ -1,7 +1,6 @@
 ﻿using StardewModdingAPI;
 using OGJTransactions.Framework.Trackers;
 using OGJTransactions.Framework;
-using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using OGJTransactions.Framework.Models;
@@ -10,6 +9,8 @@ using StardewModdingAPI.Events;
 using StardewValley;
 using System.Linq;
 
+// All shop state is handled in the menu. WTF
+// AND SHOP MENUS ARE CLIENT ONLY!! WHYYY
 
 namespace OGJTransactions
 {
@@ -61,7 +62,8 @@ namespace OGJTransactions
             }
         }
 
-        private Farmer latestData;
+        private DecayingData genericData;
+        private Farmer genericOwner;
 
         private Dictionary<Farmer, DecayingData> data
             = new Dictionary<Farmer, DecayingData>();
@@ -84,24 +86,47 @@ namespace OGJTransactions
             Helper.Events.GameLoop.Saving += GameLoop_Saving;
         }
 
-        void GameLoop_UpdateTicked(object sender, UpdateTickedEventArgs e)
+        void TickHandle(Action<DecayingData> action)
         {
             foreach (var key in data.Keys)
             {
-                data[key].ticksLeft -= 1;
+                action(data[key]);
                 if (data[key].Handle(key, Monitor))
+                {
                     data.Remove(key);
+                    if (genericOwner == key)
+                    {
+                        genericOwner = null;
+                        genericData = null;
+                    }
+                }
             }
+
+            if (genericOwner == null && genericData != null)
+            {
+                action(genericData);
+                if (genericData.Handle(Game1.MasterPlayer, Monitor))
+                {
+                    genericOwner = null;
+                    genericData = null;
+                }
+            }
+        }
+
+        void GameLoop_UpdateTicked(object sender, UpdateTickedEventArgs e)
+        {
+            TickHandle((obj) =>
+            {
+                obj.ticksLeft -= 1;
+            });
         }
 
         void GameLoop_Saving(object sender, SavingEventArgs e)
         {
-            foreach (var key in data.Keys)
+            TickHandle((obj) =>
             {
-                data[key].ticksLeft = 0;
-                if (data[key].Handle(key, Monitor))
-                    data.Remove(key);
-            }
+                obj.ticksLeft = 0;
+            });
         }
 
 
@@ -109,113 +134,159 @@ namespace OGJTransactions
         {
             if (e is DaysUntilHouseUpgradeChangedEventArgs duhuc && duhuc.NewValue > duhuc.OldValue)
             {
-                Monitor.Log(duhuc.ToDebugString());
-
-                ValidateData(duhuc.Player);
-
-                data[duhuc.Player].transaction.UpgradedHouses
+                OnFarmerEvent(duhuc.Player, (value) =>
+                {
+                    data[duhuc.Player].transaction.UpgradedHouses
                         .Add(new HouseUpgradeInfo(duhuc.OldValue, duhuc.NewValue));
 
-                data[duhuc.Player].Regen();
-                latestData = duhuc.Player;
+                    return true;
+                });
             } else if (e is FarmAnimalsChangedEventArgs fac)
             {
-                Monitor.Log(fac.ToDebugString());
-
-                if (latestData == null)
-                    return;
-
-                if (fac.Added)
+                OnGenericEvent((value) =>
                 {
-                    data[latestData].transaction.BoughtFarmAnimals
-                        .Add(new FarmAnimalInfo(fac.Animal));
-                }
-                else
-                {
-                    data[latestData].transaction.SoldFarmAnimals
-                        .Add(new FarmAnimalInfo(fac.Animal));
-                }
+                    if (fac.Added)
+                    {
+                        value.transaction.BoughtFarmAnimals
+                            .Add(new FarmAnimalInfo(fac.Animal));
+                    }
+                    else
+                    {
+                        value.transaction.SoldFarmAnimals
+                            .Add(new FarmAnimalInfo(fac.Animal));
+                    }
 
-                data[latestData].Regen();
+                    return true;
+                });
             } else if (e is BuildingListChangedEventArgs blc)
             {
-                Monitor.Log("Building List Changed");
+                OnGenericEvent((value) =>
+                {
+                    value.transaction.BoughtBuildings.AddRange(
+                    blc.Added.Select((v) => new BuildingInfo(v)));
 
-                if (latestData == null)
-                    return;
+                    value.transaction.SoldBuildings.AddRange(
+                        blc.Removed.Select((v) => new BuildingInfo(v)));
 
-                data[latestData].transaction.BoughtBuildings.AddRange(
-                    blc.Added.Select((value) => new BuildingInfo(value)));
-
-                data[latestData].transaction.SoldBuildings.AddRange(
-                    blc.Removed.Select((value) => new BuildingInfo(value)));
-
-                data[latestData].Regen();
+                    return true;
+                });
             } else if (e is InventoryModifiedEventArgs im)
             {
-                Monitor.Log(im.ToDebugString());
-
-                ValidateData(im.Player);
-
-                if (im.QuantityChanged)
+                OnFarmerEvent(im.Player, (value) =>
                 {
-                    data[im.Player].transaction.InventoryInfo.Add(new InventoryItemInfo(im.NewItem, im.OldStack, im.NewStack));
-                }
-                else
-                {   if (im.OldItem != null)
-                        data[im.Player].transaction.InventoryInfo.Add(new InventoryItemInfo(im.OldItem, im.OldStack, 0));
+                    if (im.QuantityChanged)
+                    {
+                        data[im.Player].transaction.InventoryInfo.Add(new InventoryItemInfo(im.NewItem, im.OldStack, im.NewStack));
+                    }
+                    else
+                    {
+                        if (im.OldItem != null)
+                            data[im.Player].transaction.InventoryInfo.Add(new InventoryItemInfo(im.OldItem, im.OldStack, 0));
 
-                    if (im.NewItem != null)
-                        data[im.Player].transaction.InventoryInfo.Add(new InventoryItemInfo(im.NewItem, 0, im.NewStack));
-                }
-        
-                data[im.Player].Regen();
-                latestData = im.Player;
+                        if (im.NewItem != null)
+                            data[im.Player].transaction.InventoryInfo.Add(new InventoryItemInfo(im.NewItem, 0, im.NewStack));
+                    }
+
+                    return true;
+                });
             } else if (e is MoneyChangedEventArgs mc)
             {
-                Monitor.Log(mc.ToDebugString());
+                bool action(DecayingData value)
+                {
+                    if (value.transaction.NewMoney - value.transaction.OldMoney != 0)
+                    {
+                        value.transaction.OldMoney = Math.Min(mc.OldMoney, value.transaction.OldMoney);
+                        value.transaction.NewMoney = Math.Max(mc.NewMoney, value.transaction.NewMoney);
+                    }
+                    else
+                    {
+                        value.transaction.OldMoney = mc.OldMoney;
+                        value.transaction.NewMoney = mc.NewMoney;
+                    }
 
-                ValidateData(mc.Player);
+                    return true;
+                }
 
-                if (data[mc.Player].transaction.NewMoney - data[mc.Player].transaction.OldMoney != 0)
-                    return;
-
-                data[mc.Player].transaction.OldMoney = mc.OldMoney;
-                data[mc.Player].transaction.NewMoney = mc.NewMoney;
-
-                data[mc.Player].Regen();
-                latestData = mc.Player;
+                if (mc.Player != null)
+                {
+                    OnFarmerEvent(mc.Player, action);
+                }
+                else
+                {
+                    OnGenericEvent(action);
+                }
             } else if (e is ShippingBinItemChangedEventArgs sbic && !sbic.Added)
             {
-                Monitor.Log(sbic.ToDebugString());
+                bool action(DecayingData value)
+                {
+                    value.transaction.SoldShippingBinItems
+                        .Add(new ShippingBinItemInfo(sbic.Item));
 
-                ValidateData(sbic.Player);
+                    return true;
+                }
 
-                data[sbic.Player].transaction.SoldShippingBinItems
-                    .Add(new ShippingBinItemInfo(sbic.Item));
-
-                latestData = sbic.Player;
+                if (sbic.Player != null)
+                {
+                    OnFarmerEvent(sbic.Player, action);
+                }
+                else
+                {
+                    OnGenericEvent(action);
+                }
             } else if (e is ToolBeingUpgradedChangedEventArgs tbuc && tbuc.NewTool != null)
             {
-                Monitor.Log(tbuc.ToDebugString());
+                OnFarmerEvent(tbuc.Player, (value) =>
+                {
+                    value.transaction.UpgradedTools
+                        .Add(new ToolUpgradeInfo(tbuc.NewTool));
 
-                ValidateData(tbuc.Player);
-
-                data[tbuc.Player].transaction.UpgradedTools
-                    .Add(new ToolUpgradeInfo(tbuc.NewTool));
-
-                data[tbuc.Player].Regen();
-                latestData = tbuc.Player;
+                    return true;
+                });
             }
         }
 
-        private void ValidateData(Farmer player)
+        private void OnFarmerEvent(Farmer player, Func<DecayingData, bool> action)
         {
+            if (!TrackerUtils.ShouldTrack(Helper, player))
+                return;
+
             if (!data.ContainsKey(player))
             {
-                data.Add(player, new DecayingData(12, 6, new Transaction()));
-                Monitor.Log($"Start {player.Name} {data[player].ticksLeft}");
+                if (genericOwner == null)
+                {
+                    if (genericData == null)
+                    {
+                        genericData = CreateDecayingData();
+                    }
+
+                    data.Add(player, genericData);
+                    genericOwner = player;
+                }
+                else
+                {
+                    data.Add(player, CreateDecayingData());
+                }
+            }
+
+            if (action(data[player]))
+            {
+                data[player].Regen();
+            }
+
+        }
+
+        private void OnGenericEvent(Func<DecayingData, bool> action)
+        {
+            if (genericData == null)
+                genericData = CreateDecayingData();
+
+            if (action(genericData))
+            {
+                genericData.Regen();
             }
         }
+
+        private DecayingData CreateDecayingData()
+            => new DecayingData(6, 6, new Transaction());
     }
 }
