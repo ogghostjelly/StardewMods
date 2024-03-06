@@ -8,6 +8,7 @@ using OGJTransactions.Framework.Events;
 using StardewModdingAPI.Events;
 using StardewValley;
 using System.Linq;
+using Newtonsoft.Json;
 
 // All shop state is handled in the menu. WTF
 // AND SHOP MENUS ARE CLIENT ONLY!! WHYYY
@@ -51,7 +52,6 @@ namespace OGJTransactions
                     {
                         Monitor.Log($"{player.Name} made a transaction!", LogLevel.Info);
                         Monitor.Log($"{this.transaction.Time.ToFullString()}", LogLevel.Info);
-                        Monitor.Log($"{this.transaction.GetMoneySummary()}", LogLevel.Info);
                         foreach (string str in this.transaction.GetNotes())
                             Monitor.Log(str, LogLevel.Info);
                         
@@ -192,14 +192,15 @@ namespace OGJTransactions
                 {
                     if (im.QuantityChanged)
                     {
-                        data[im.Player].transaction.InventoryInfo.Add(new InventoryItemInfo(im.NewItem, im.OldStack, im.NewStack));
+                        if (im.OldStack != im.NewStack)
+                            data[im.Player].transaction.InventoryInfo.Add(new InventoryItemInfo(im.NewItem, im.OldStack, im.NewStack));
                     }
                     else
                     {
-                        if (im.OldItem != null)
+                        if (im.OldItem != null && im.OldItem.Stack != 0)
                             data[im.Player].transaction.InventoryInfo.Add(new InventoryItemInfo(im.OldItem, im.OldStack, 0));
 
-                        if (im.NewItem != null)
+                        if (im.NewItem != null && im.NewItem.Stack != 0)
                             data[im.Player].transaction.InventoryInfo.Add(new InventoryItemInfo(im.NewItem, 0, im.NewStack));
                     }
 

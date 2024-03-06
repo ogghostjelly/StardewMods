@@ -2,7 +2,7 @@
 using System;
 using StardewModdingAPI.Utilities;
 using Newtonsoft.Json;
-
+using System.Runtime.CompilerServices;
 
 namespace OGJTransactions.Framework.Models
 {
@@ -10,6 +10,7 @@ namespace OGJTransactions.Framework.Models
     /// <see cref="SDate"/> but includes timeOfDay and gameTimeInterval.
     /// Based on Stardew Valley's in-game time.
     /// </summary>
+    [JsonConverter(typeof(SDateTimeConverter))]
     public class SDateTime : SDate
     {
         public const int MillisecondsPerInterval = 7000;
@@ -18,6 +19,7 @@ namespace OGJTransactions.Framework.Models
         public int timeOfDay;
         public int gameTimeInterval;
 
+        [JsonConstructor]
         public SDateTime()
             : base(1, "spring")
         {
@@ -90,6 +92,53 @@ namespace OGJTransactions.Framework.Models
             #pragma warning disable RECS0083 // Shows NotImplementedException throws in the quick task bar
             throw new NotImplementedException();
             #pragma warning restore RECS0083 // Shows NotImplementedException throws in the quick task bar
+        }
+    }
+
+    public class SDateTimeConverter : JsonConverter
+    {
+        private class Data
+        {
+            public int DaysSinceStart;
+            public int timeOfDay;
+            public int gameTimeInterval;
+
+            public Data()
+            {
+            }
+
+            public Data(int daysSinceStart, int timeOfDay, int gameTimeInterval)
+            {
+                this.DaysSinceStart = daysSinceStart;
+                this.timeOfDay = timeOfDay;
+                this.gameTimeInterval = gameTimeInterval;
+            }
+
+            public Data(SDateTime date)
+                : this(date.DaysSinceStart, date.timeOfDay, date.gameTimeInterval)
+            {
+
+            }
+
+            public SDateTime ToSDateTime()
+            {
+                return SDateTime.FromDaysSinceStart(this.DaysSinceStart, this.timeOfDay, this.gameTimeInterval);
+            }
+        }
+
+        public override bool CanConvert(Type objectType)
+        {
+            return objectType == typeof(SDateTime);
+        }
+
+        public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
+        {
+            return serializer.Deserialize<Data>(reader)?.ToSDateTime();
+        }
+
+        public override void WriteJson(JsonWriter writer, object value, JsonSerializer serializer)
+        {
+            serializer.Serialize(writer, value != null && value is SDateTime date ? new Data(date) : value);
         }
     }
 }

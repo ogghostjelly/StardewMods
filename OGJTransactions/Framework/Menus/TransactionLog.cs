@@ -506,7 +506,7 @@ namespace OGJTransactions.Framework.Test
             {
                 SpriteText.drawStringHorizontallyCenteredAt(b, _shownTransaction.GetTitle(), xPositionOnScreen + base.width / 2, yPositionOnScreen + 32);
 
-                string description = $"{_shownTransaction.Time.ToFullString()}\n\n{_shownTransaction.GetMoneySummary()}";
+                string description = $"{_shownTransaction.Time.ToFullString()}";
 
                 description = Game1.parseText(description, Game1.dialogueFont, base.width - 128);
                 Rectangle cached_scissor_rect = b.GraphicsDevice.ScissorRectangle;

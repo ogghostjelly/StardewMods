@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using Newtonsoft.Json;
@@ -12,7 +13,7 @@ namespace OGJTransactions.Framework.Models
     /// </summary>
     public class Transaction
     {
-        public readonly SDateTime Time;
+        public SDateTime Time;
         public int OldMoney;
         public int NewMoney;
         public List<HouseUpgradeInfo> UpgradedHouses = new List<HouseUpgradeInfo>();
@@ -31,25 +32,22 @@ namespace OGJTransactions.Framework.Models
 
         public string GetTitle()
         {
-            return $"${this.NewMoney - this.OldMoney: 0;-#}, {char.ToUpper(this.Time.Season.First())}{this.Time.Day}Y{this.Time.Year} at {this.Time.ToTimeString()}";
+            return $"{this.NewMoney - this.OldMoney: $0,0;-$#,#} {char.ToUpper(this.Time.Season.First())}{this.Time.Day} Y{this.Time.Year} at {this.Time.ToTimeString()}";
         }
-
-        public string GetMoneySummary()
-        {
-            return $"${this.NewMoney - this.OldMoney:+0;-#}, from ${this.OldMoney:n0} to ${this.NewMoney:n0}";
-        }
-
+        
         public IEnumerable<string> GetNotes()
         {
+            yield return $"{this.NewMoney - this.OldMoney:+$0,0;-$#,#} from ${this.OldMoney:n0} to ${this.NewMoney:n0}";
+
             foreach (var value in this.InventoryInfo)
             {
                 var change = value.NewStack - value.OldStack;
-                yield return $"{(change >= 0 ? "Bought" : "Sold")} {value.Name} {change:+0;-#}";
+                yield return $"{(change >= 0 ? "Bought" : "Sold")} {value.Name} x{change}";
             }
 
             foreach (var value in this.SoldShippingBinItems)
             {
-                yield return $"Sold {value.Name} {-value.Stack:+0;-#} in the shipping bin";
+                yield return $"Sold {value.Name} x{value.Stack} in the shipping bin";
             }
 
             foreach (var value in this.BoughtBuildings)

@@ -39,7 +39,7 @@ namespace OGJTransactions.Framework
             return JsonConvert.DeserializeObject<List<Transaction>>(player.modData[DATA_KEY]);
         }
         
-        public static void SetTransactions<T>(Farmer player, List<T> data)
+        public static void SetTransactions(Farmer player, List<Transaction> data)
         {
             player.modData[DATA_KEY] = JsonConvert.SerializeObject(data);
         }
