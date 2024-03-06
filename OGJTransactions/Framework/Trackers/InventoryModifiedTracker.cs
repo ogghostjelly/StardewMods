@@ -16,6 +16,9 @@ namespace OGJTransactions.Framework.Trackers
     /// </summary>
     public class InventoryModifiedTracker : Tracker<InventoryModifiedEventArgs>
     {
+        private Dictionary<SObject, NetFieldBase<int, NetInt>.FieldChange> connections
+                = new Dictionary<SObject, NetFieldBase<int, NetInt>.FieldChange>();
+
         public InventoryModifiedTracker(IModHelper Helper, IMonitor Monitor)
             : base(Helper, Monitor)
         {
@@ -40,12 +43,17 @@ namespace OGJTransactions.Framework.Trackers
             void stack_fieldChangeEvent(NetInt field, int oldStack, int newStack)
                 => InventoryItemStackChanged(farmer, index, oldItem, newItem, oldStack, newStack);
 
-            // Disconnect oldValue
-            if (oldItem != null && oldItem is SObject)
-                ((SObject)oldItem).stack.fieldChangeEvent -= stack_fieldChangeEvent;
-            // Connect newValue
-            if (newItem != null && newItem is SObject)
-                ((SObject)newItem).stack.fieldChangeEvent += stack_fieldChangeEvent;
+            if (oldItem != null && oldItem is SObject oldObj && connections.ContainsKey(oldObj))
+            {
+                oldObj.stack.fieldChangeEvent -= connections[oldObj];
+                connections.Remove(oldObj);
+            }
+
+            if (newItem != null && newItem is SObject newObj && !connections.ContainsKey(newObj))
+            {
+                newObj.stack.fieldChangeEvent += stack_fieldChangeEvent;
+                connections.Add(newObj, stack_fieldChangeEvent);
+            }
         }
 
         private void FarmerItemsChanged(Farmer farmer, int index, Item oldValue, Item newValue)

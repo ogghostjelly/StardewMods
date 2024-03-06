@@ -5,6 +5,8 @@ using System.Text;
 using Newtonsoft.Json;
 using StardewValley;
 using StardewValley.Buildings;
+using StardewValley.Quests;
+using SObject = StardewValley.Object;
 
 namespace OGJTransactions.Framework.Models
 {
@@ -24,6 +26,7 @@ namespace OGJTransactions.Framework.Models
         public List<ShippingBinItemInfo> SoldShippingBinItems = new List<ShippingBinItemInfo>();
         public List<BuildingInfo> BoughtBuildings = new List<BuildingInfo>();
         public List<BuildingInfo> SoldBuildings = new List<BuildingInfo>();
+        public List<QuestInfo> ClaimedQuests = new List<QuestInfo>();
 
         public Transaction()
         {
@@ -42,12 +45,12 @@ namespace OGJTransactions.Framework.Models
             foreach (var value in this.InventoryInfo)
             {
                 var change = value.NewStack - value.OldStack;
-                yield return $"{(change >= 0 ? "Bought" : "Sold")} {value.Name} x{change}";
+                yield return $"{(change >= 0 ? "Bought" : "Sold")} {(value.Quality > 0 ? $"{value.GetQualityName()} " : "")}{value.Name} x{change}";
             }
 
             foreach (var value in this.SoldShippingBinItems)
             {
-                yield return $"Sold {value.Name} x{value.Stack} in the shipping bin";
+                yield return $"Sold {(value.Quality > 0 ? $"{value.GetQualityName()} " : "")}{value.Name} x{Math.Abs(value.Stack)} in the shipping bin";
             }
 
             foreach (var value in this.BoughtBuildings)
@@ -78,6 +81,11 @@ namespace OGJTransactions.Framework.Models
             foreach (var value in this.UpgradedTools)
             {
                 yield return $"Bought tool upgrade for {value.Name}";
+            }
+
+            foreach (var value in this.ClaimedQuests)
+            {
+                yield return $"Claimed quest \"{value.Name}\"";
             }
         }
 
@@ -115,16 +123,29 @@ namespace OGJTransactions.Framework.Models
     {
         public readonly string Name;
         public readonly int Stack;
+        public readonly int Quality;
 
         [JsonConstructor]
-        public ItemInfo(string name, int stack)
+        public ItemInfo(string name, int stack, int quality)
         {
             this.Name = name;
             this.Stack = stack;
+            this.Quality = quality;
+        }
+
+        public string GetQualityName()
+        {
+            switch (this.Quality)
+            {
+                case 1: return "Silver";
+                case 2: return "Gold";
+                case 3: return "Iridium";
+                default: return "None";
+            }
         }
 
         public ItemInfo(Item item)
-            : this(item.Name, item.Stack) { }
+            : this(item.Name, item.Stack, item is SObject obj ? obj.Quality : -1) { }
     }
 
     public class InventoryItemInfo : ItemInfo
@@ -133,7 +154,7 @@ namespace OGJTransactions.Framework.Models
         public readonly int NewStack;
 
         [JsonConstructor]
-        public InventoryItemInfo(string name, int stack, int oldStack, int newStack) : base(name, stack)
+        public InventoryItemInfo(string name, int stack, int quality, int oldStack, int newStack) : base(name, stack, quality)
         {
             this.OldStack = oldStack;
             this.NewStack = newStack;
@@ -153,7 +174,7 @@ namespace OGJTransactions.Framework.Models
         }
 
         [JsonConstructor]
-        public ShippingBinItemInfo(string name, int stack) : base(name, stack)
+        public ShippingBinItemInfo(string name, int stack, int quality) : base(name, stack, quality)
         {
         }
     }
@@ -165,7 +186,7 @@ namespace OGJTransactions.Framework.Models
         }
 
         [JsonConstructor]
-        public ToolUpgradeInfo(string name, int stack) : base(name, stack)
+        public ToolUpgradeInfo(string name, int stack, int quality) : base(name, stack, quality)
         {
         }
     }
@@ -182,5 +203,19 @@ namespace OGJTransactions.Framework.Models
 
         public BuildingInfo(Building building)
             : this(building.buildingType) { }
+    }
+
+    public class QuestInfo
+    {
+        public readonly string Name;
+
+        [JsonConstructor]
+        public QuestInfo(string name)
+        {
+            this.Name = name;
+        }
+
+        public QuestInfo(IQuest quest)
+            : this(quest.GetName()) { }
     }
 }

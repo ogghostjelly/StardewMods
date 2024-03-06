@@ -8,11 +8,6 @@ using OGJTransactions.Framework.Events;
 using StardewModdingAPI.Events;
 using StardewValley;
 using System.Linq;
-using Newtonsoft.Json;
-
-// All shop state is handled in the menu. WTF
-// AND SHOP MENUS ARE CLIENT ONLY!! WHYYY
-// Try patching the GetStock Utility methods
 
 namespace OGJTransactions
 {
@@ -77,13 +72,14 @@ namespace OGJTransactions
             ConsoleCommands.Initialize(Helper, Monitor);
             TransactionUtils.Initialize(Helper, Monitor);
 
-            new MoneyChangedTracker(Helper, Monitor).Fired += OnTrackerFired;
-			new InventoryModifiedTracker(Helper, Monitor).Fired += OnTrackerFired;
-			new BuildingListChangedTracker(Helper, Monitor).Fired += OnTrackerFired;
-            new ShippingBinItemChangedTracker(Helper, Monitor).Fired += OnTrackerFired;
-			new FarmAnimalsChangedTracker(Helper, Monitor).Fired += OnTrackerFired;
-			new ToolBeingUpgradedChangedTracker(Helper, Monitor).Fired += OnTrackerFired;
-			new DaysUntilHouseUpgradeChangedTracker(Helper, Monitor).Fired += OnTrackerFired;
+            new MoneyChangedTracker(Helper, Monitor).Fired += OnMoneyChanged;
+			new InventoryModifiedTracker(Helper, Monitor).Fired += OnInventoryModified;
+			new BuildingListChangedTracker(Helper, Monitor).Fired += OnBuildingListChanged;
+            new ShippingBinItemChangedTracker(Helper, Monitor).Fired += OnShippingBinItemChanged;
+			new FarmAnimalsChangedTracker(Helper, Monitor).Fired += OnFarmAnimalsChanged;
+			new ToolBeingUpgradedChangedTracker(Helper, Monitor).Fired += OnToolBeingUpgradedChanged;
+			new DaysUntilHouseUpgradeChangedTracker(Helper, Monitor).Fired += OnDaysUntilHouseUpgraded;
+            new QuestClaimedTracker(Helper, Monitor).Fired += OnQuestClaimed;
 
             Helper.Events.GameLoop.UpdateTicked += GameLoop_UpdateTicked;
             Helper.Events.GameLoop.Saving += GameLoop_Saving;
@@ -145,121 +141,140 @@ namespace OGJTransactions
             data.Clear();
         }
 
-
-        private void OnTrackerFired<T>(object sender, T e)
+        private void OnQuestClaimed(object sender, QuestClaimedEventArgs e)
         {
-            if (e is DaysUntilHouseUpgradeChangedEventArgs duhuc && duhuc.NewValue > duhuc.OldValue)
+            OnFarmerEvent(e.Player, (value) =>
             {
-                OnFarmerEvent(duhuc.Player, (value) =>
-                {
-                    data[duhuc.Player].transaction.UpgradedHouses
-                        .Add(new HouseUpgradeInfo(duhuc.OldValue, duhuc.NewValue));
+                value.transaction.ClaimedQuests
+                    .Add(new QuestInfo(e.Quest));
 
-                    return true;
-                });
-            } else if (e is FarmAnimalsChangedEventArgs fac)
+                return true;
+            });
+        }
+
+        private void OnDaysUntilHouseUpgraded(object sender, DaysUntilHouseUpgradeChangedEventArgs e)
+        {
+            OnFarmerEvent(e.Player, (value) =>
             {
-                OnGenericEvent((value) =>
-                {
-                    if (fac.Added)
-                    {
-                        value.transaction.BoughtFarmAnimals
-                            .Add(new FarmAnimalInfo(fac.Animal));
-                    }
-                    else
-                    {
-                        value.transaction.SoldFarmAnimals
-                            .Add(new FarmAnimalInfo(fac.Animal));
-                    }
+                value.transaction.UpgradedHouses
+                    .Add(new HouseUpgradeInfo(e.OldValue, e.NewValue));
 
-                    return true;
-                });
-            } else if (e is BuildingListChangedEventArgs blc)
+                return true;
+            });
+        }
+
+        private void OnFarmAnimalsChanged(object sender, FarmAnimalsChangedEventArgs e)
+        {
+            OnGenericEvent((value) =>
             {
-                OnGenericEvent((value) =>
+                if (e.Added)
                 {
-                    value.transaction.BoughtBuildings.AddRange(
-                    blc.Added.Select((v) => new BuildingInfo(v)));
-
-                    value.transaction.SoldBuildings.AddRange(
-                        blc.Removed.Select((v) => new BuildingInfo(v)));
-
-                    return true;
-                });
-            } else if (e is InventoryModifiedEventArgs im)
-            {
-                OnFarmerEvent(im.Player, (value) =>
-                {
-                    if (im.QuantityChanged)
-                    {
-                        if (im.OldStack != im.NewStack)
-                            data[im.Player].transaction.InventoryInfo.Add(new InventoryItemInfo(im.NewItem, im.OldStack, im.NewStack));
-                    }
-                    else
-                    {
-                        if (im.OldItem != null && im.OldItem.Stack != 0)
-                            data[im.Player].transaction.InventoryInfo.Add(new InventoryItemInfo(im.OldItem, im.OldStack, 0));
-
-                        if (im.NewItem != null && im.NewItem.Stack != 0)
-                            data[im.Player].transaction.InventoryInfo.Add(new InventoryItemInfo(im.NewItem, 0, im.NewStack));
-                    }
-
-                    return true;
-                });
-            } else if (e is MoneyChangedEventArgs mc)
-            {
-                bool action(DecayingData value)
-                {
-                    if (value.transaction.NewMoney - value.transaction.OldMoney != 0)
-                    {
-                        value.transaction.OldMoney = Math.Min(mc.OldMoney, value.transaction.OldMoney);
-                        value.transaction.NewMoney = Math.Max(mc.NewMoney, value.transaction.NewMoney);
-                    }
-                    else
-                    {
-                        value.transaction.OldMoney = mc.OldMoney;
-                        value.transaction.NewMoney = mc.NewMoney;
-                    }
-
-                    return true;
-                }
-
-                if (mc.Player != null)
-                {
-                    OnFarmerEvent(mc.Player, action);
+                    value.transaction.BoughtFarmAnimals
+                        .Add(new FarmAnimalInfo(e.Animal));
                 }
                 else
                 {
-                    OnGenericEvent(action);
+                    value.transaction.SoldFarmAnimals
+                        .Add(new FarmAnimalInfo(e.Animal));
                 }
-            } else if (e is ShippingBinItemChangedEventArgs sbic && !sbic.Added)
+
+                return true;
+            });
+        }
+
+        private void OnBuildingListChanged(object sender, BuildingListChangedEventArgs e)
+        {
+            OnGenericEvent((value) =>
             {
-                bool action(DecayingData value)
-                {
-                    value.transaction.SoldShippingBinItems
-                        .Add(new ShippingBinItemInfo(sbic.Item));
+                value.transaction.BoughtBuildings.AddRange(
+                e.Added.Select((v) => new BuildingInfo(v)));
 
-                    return true;
-                }
+                value.transaction.SoldBuildings.AddRange(
+                    e.Removed.Select((v) => new BuildingInfo(v)));
 
-                if (sbic.Player != null)
+                return true;
+            });
+        }
+
+        private void OnInventoryModified(object sender, InventoryModifiedEventArgs e)
+        {
+            OnFarmerEvent(e.Player, (value) =>
+            {
+                if (e.QuantityChanged)
                 {
-                    OnFarmerEvent(sbic.Player, action);
+                    if (e.OldStack != e.NewStack)
+                        value.transaction.InventoryInfo.Add(new InventoryItemInfo(e.NewItem, e.OldStack, e.NewStack));
                 }
                 else
                 {
-                    OnGenericEvent(action);
-                }
-            } else if (e is ToolBeingUpgradedChangedEventArgs tbuc && tbuc.NewTool != null)
-            {
-                OnFarmerEvent(tbuc.Player, (value) =>
-                {
-                    value.transaction.UpgradedTools
-                        .Add(new ToolUpgradeInfo(tbuc.NewTool));
+                    if (e.OldItem != null && e.OldItem.Stack != 0)
+                        value.transaction.InventoryInfo.Add(new InventoryItemInfo(e.OldItem, e.OldStack, 0));
 
-                    return true;
-                });
+                    if (e.NewItem != null && e.NewItem.Stack != 0)
+                        value.transaction.InventoryInfo.Add(new InventoryItemInfo(e.NewItem, 0, e.NewStack));
+                }
+
+                return true;
+            });
+        }
+
+        private void OnMoneyChanged(object sender, MoneyChangedEventArgs e)
+        {
+            bool action(DecayingData value)
+            {
+                if (value.transaction.NewMoney - value.transaction.OldMoney != 0)
+                {
+                    value.transaction.OldMoney = Math.Min(e.OldMoney, value.transaction.OldMoney);
+                    value.transaction.NewMoney = Math.Max(e.NewMoney, value.transaction.NewMoney);
+                }
+                else
+                {
+                    value.transaction.OldMoney = e.OldMoney;
+                    value.transaction.NewMoney = e.NewMoney;
+                }
+
+                return true;
             }
+
+            if (e.Player != null)
+            {
+                OnFarmerEvent(e.Player, action);
+            }
+            else
+            {
+                OnGenericEvent(action);
+            }
+        }
+
+        private void OnShippingBinItemChanged(object sender, ShippingBinItemChangedEventArgs e)
+        {
+            bool action(DecayingData value)
+            {
+                value.transaction.SoldShippingBinItems
+                    .Add(new ShippingBinItemInfo(e.Item));
+
+                return true;
+            }
+
+            if (e.Player != null)
+            {
+                OnFarmerEvent(e.Player, action);
+            }
+            else
+            {
+                OnGenericEvent(action);
+            }
+        }
+
+        private void OnToolBeingUpgradedChanged(object sender, ToolBeingUpgradedChangedEventArgs e)
+        {
+            OnFarmerEvent(e.Player, (value) =>
+            {
+                value.transaction.UpgradedTools
+                    .Add(new ToolUpgradeInfo(e.NewTool));
+
+                return true;
+            });
         }
 
         private void OnFarmerEvent(Farmer player, Func<DecayingData, bool> action)
