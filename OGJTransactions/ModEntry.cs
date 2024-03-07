@@ -45,11 +45,13 @@ namespace OGJTransactions
                 {
                     if (this.IsValid())
                     {
+                        this.transaction.OnAdding(player);
+
                         Monitor.Log($"{player.Name} made a transaction!", LogLevel.Info);
                         Monitor.Log($"{this.transaction.Time.ToFullString()}", LogLevel.Info);
                         foreach (string str in this.transaction.GetNotes())
                             Monitor.Log(str, LogLevel.Info);
-                        
+
                         TransactionUtils.AddTransaction(player, this.transaction);
                     }
 

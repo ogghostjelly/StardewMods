@@ -5,6 +5,7 @@ using System.Text;
 using Newtonsoft.Json;
 using StardewValley;
 using StardewValley.Buildings;
+using StardewValley.Locations;
 using StardewValley.Quests;
 using SObject = StardewValley.Object;
 
@@ -27,10 +28,16 @@ namespace OGJTransactions.Framework.Models
         public List<BuildingInfo> BoughtBuildings = new List<BuildingInfo>();
         public List<BuildingInfo> SoldBuildings = new List<BuildingInfo>();
         public List<QuestInfo> ClaimedQuests = new List<QuestInfo>();
+        public LocationInfo Location;
 
         public Transaction()
         {
             this.Time = SDateTime.Now();
+        }
+
+        public virtual void OnAdding(Farmer player)
+        {
+            this.Location = new LocationInfo(player.currentLocation);
         }
 
         public string GetTitle()
@@ -42,10 +49,25 @@ namespace OGJTransactions.Framework.Models
         {
             yield return $"{this.NewMoney - this.OldMoney:+$0,0;-$#,#} from ${this.OldMoney:n0} to ${this.NewMoney:n0}";
 
+            if (this.Location != null)
+            {
+                yield return $"Located in {this.Location.GetDisplayName()}";
+            }
+
+            // hacky way to detect geode processing
+            // since all the geode process logic is handled on the client
+            // this is one of the only ways to do it
+            if (this.Location?.Name == "Blacksmith" && (this.NewMoney - this.OldMoney) == -25)
+            {
+                yield return $"Processed a geode";
+            }
+
+            Utility.getBlacksmithStock();
+
             foreach (var value in this.InventoryInfo)
             {
                 var change = value.NewStack - value.OldStack;
-                yield return $"{(change >= 0 ? "Bought" : "Sold")} {(value.Quality > 0 ? $"{value.GetQualityName()} " : "")}{value.Name} x{change}";
+                yield return $"{(change >= 0 ? "Bought" : "Sold")} {(value.Quality > 0 ? $"{value.GetQualityName()} " : "")}{value.Name} x{Math.Abs(change)}";
             }
 
             foreach (var value in this.SoldShippingBinItems)
@@ -89,6 +111,41 @@ namespace OGJTransactions.Framework.Models
             }
         }
 
+    }
+
+    public class LocationInfo
+    {
+        public readonly string Name;
+
+        [JsonConstructor]
+        public LocationInfo(string name)
+        {
+            this.Name = name;
+        }
+
+        public string GetDisplayName()
+        {
+            var builder = new StringBuilder();
+
+            foreach (var ch in this.Name)
+            {
+                if (Char.IsUpper(ch))
+                {
+                    builder.Append(' ').Append(ch);
+                }
+                else
+                {
+                    builder.Append(ch);
+                }
+            }
+
+            return builder.ToString().Trim();
+        }
+        
+        public LocationInfo(GameLocation location)
+            : this(location.Name)
+        {
+        }
     }
 
     public class HouseUpgradeInfo
