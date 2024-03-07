@@ -15,13 +15,16 @@ namespace OGJTransactions
     {
         private class DecayingData
         {
+            private readonly IModHelper Helper;
+
             public uint maxTicksLeft;
             public uint ticksLeft;
             public uint regenAmount;
             public readonly Transaction transaction;
 
-            public DecayingData(uint ticksLeft, uint regenAmount, Transaction transaction)
+            public DecayingData(IModHelper helper, uint ticksLeft, uint regenAmount, Transaction transaction)
             {
+                this.Helper = helper;
                 this.maxTicksLeft = ticksLeft;
                 this.ticksLeft = ticksLeft;
                 this.regenAmount = regenAmount;
@@ -45,7 +48,7 @@ namespace OGJTransactions
                 {
                     if (this.IsValid())
                     {
-                        this.transaction.OnAdding(player);
+                        this.transaction.OnAdding(Helper, player);
 
                         Monitor.Log($"{player.Name} made a transaction!", LogLevel.Info);
                         Monitor.Log($"{this.transaction.Time.ToFullString()}", LogLevel.Info);
@@ -321,6 +324,6 @@ namespace OGJTransactions
         }
 
         private DecayingData CreateDecayingData()
-            => new DecayingData(6, 6, new Transaction());
+            => new DecayingData(Helper, 6, 6, new Transaction());
     }
 }

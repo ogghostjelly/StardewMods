@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using Newtonsoft.Json;
+using StardewModdingAPI;
 using StardewValley;
 using StardewValley.Buildings;
 using StardewValley.Locations;
@@ -29,22 +30,24 @@ namespace OGJTransactions.Framework.Models
         public List<BuildingInfo> SoldBuildings = new List<BuildingInfo>();
         public List<QuestInfo> ClaimedQuests = new List<QuestInfo>();
         public LocationInfo Location;
+        public StockInfo ShopStockInLocation;
 
         public Transaction()
         {
             this.Time = SDateTime.Now();
         }
 
-        public virtual void OnAdding(Farmer player)
+        public virtual void OnAdding(IModHelper helper, Farmer player)
         {
             this.Location = new LocationInfo(player.currentLocation);
+            this.ShopStockInLocation = new StockInfo(helper, player, player.currentLocation);
         }
 
         public string GetTitle()
         {
             return $"{this.NewMoney - this.OldMoney: $0,0;-$#,#} {char.ToUpper(this.Time.Season.First())}{this.Time.Day} Y{this.Time.Year} at {this.Time.ToTimeString()}";
         }
-        
+
         public IEnumerable<string> GetNotes()
         {
             yield return $"{this.NewMoney - this.OldMoney:+$0,0;-$#,#} from ${this.OldMoney:n0} to ${this.NewMoney:n0}";
@@ -54,15 +57,75 @@ namespace OGJTransactions.Framework.Models
                 yield return $"Located in {this.Location.GetDisplayName()}";
             }
 
-            // hacky way to detect geode processing
-            // since all the geode process logic is handled on the client
-            // this is one of the only ways to do it
+            if (this.ShopStockInLocation?.Stock != null &&
+                !UpgradedTools.Any() &&
+                !UpgradedHouses.Any() &&
+                !SoldFarmAnimals.Any() &&
+                !BoughtFarmAnimals.Any() &&
+                !InventoryInfo.Any() &&
+                !SoldShippingBinItems.Any() &&
+                !BoughtBuildings.Any() &&
+                !SoldBuildings.Any() &&
+                !ClaimedQuests.Any())
+            {
+                // If the amount of money the player lost
+                // is equivalent to the price of an item in the shop,
+                // then the player must've bought that item.
+                //
+                // if multiple items have the same price,
+                // then we don't do anything.
+                //
+                // the player can also buy items in bulk (5 at a time)
+                // so we account for that.
+
+                int loss = (this.OldMoney - this.NewMoney);
+                int multiplier;
+                (StockInfo.SalableInfo, int)? found;
+
+                void updateFound()
+                {
+                    (StockInfo.SalableInfo, int)? match = null;
+
+                    foreach (var (salable, price) in this.ShopStockInLocation.Stock)
+                    {
+                        if (loss == price * multiplier)
+                        {
+                            if (match == null)
+                            {
+                                match = (salable, price);
+                            }
+                            else
+                            {
+                                found = null;
+                                return;
+                            }
+                        }
+                    }
+
+                    found = match;
+                }
+
+                multiplier = 1;
+                updateFound();
+                if (!found.HasValue)
+                {
+                    multiplier = 5;
+                    updateFound();
+                }
+
+                if (found.HasValue)
+                {
+                    (StockInfo.SalableInfo salable, int price) = found.Value;
+                    yield return $"Bought {salable.DisplayName} x{loss / price} from shop";
+                }
+            }
+
+            // If the player is in the blacksmith and lost 25 coins
+            // then they probably processed a geode
             if (this.Location?.Name == "Blacksmith" && (this.NewMoney - this.OldMoney) == -25)
             {
                 yield return $"Processed a geode";
             }
-
-            Utility.getBlacksmithStock();
 
             foreach (var value in this.InventoryInfo)
             {
@@ -102,7 +165,7 @@ namespace OGJTransactions.Framework.Models
 
             foreach (var value in this.UpgradedTools)
             {
-                yield return $"Bought tool upgrade for {value.Name}";
+                yield return $"Bought {value.Name} tool upgrade";
             }
 
             foreach (var value in this.ClaimedQuests)
@@ -141,10 +204,122 @@ namespace OGJTransactions.Framework.Models
 
             return builder.ToString().Trim();
         }
-        
+
         public LocationInfo(GameLocation location)
             : this(location.Name)
         {
+        }
+    }
+
+    public class StockInfo
+    {
+        public class SalableInfo
+        {
+            public readonly string Name;
+            public readonly string DisplayName;
+            public readonly int Stack;
+            public readonly string Description;
+
+            [JsonConstructor]
+            public SalableInfo(string name, string displayName, int stack, string description)
+            {
+                this.Name = name;
+                this.DisplayName = displayName;
+                this.Stack = stack;
+                this.Description = description;
+            }
+
+            public SalableInfo(ISalable salable)
+                : this(salable.Name, salable.DisplayName, salable.Stack, salable.getDescription())
+            {
+            }
+        }
+
+        public readonly List<(SalableInfo, int)> Stock = new List<(SalableInfo, int)>();
+
+        [JsonConstructor]
+        public StockInfo(List<(SalableInfo, int)> stock)
+        {
+            this.Stock = stock;
+        }
+
+        public StockInfo(IModHelper helper, Farmer player, GameLocation location)
+        {
+            /*
+            if (location.Name == "QiNutRoom")
+            {
+                this.AddToStock(Utility.GetQiChallengeRewardStock(player));
+            }
+            if (location.Name == "Club")
+            {
+                this.AddToStock(Utility.getQiShopStock());
+            }*/
+            if (location.Name == "Blacksmith")
+            {
+                this.AddToStock(Utility.getBlacksmithStock());
+                this.AddToStock(Utility.getBlacksmithUpgradeStock(player));
+            }
+            if (location.Name == "AnimalShop")
+            {
+                this.AddToStock(Utility.getAnimalShopStock());
+            }
+            if (location.Name == "Saloon")
+            {
+                this.AddToStock(Utility.getSaloonStock());
+            }
+            if (location.Name == "AdventureGuild")
+            {
+                this.AddToStock(Utility.getAdventureRecoveryStock());
+                this.AddToStock(Utility.getAdventureShopStock());
+            }
+            if (location.Name == "ScienceHouse")
+            {
+                this.AddToStock(Utility.getCarpenterStock());
+            }
+            if (location.Name == "Hospital")
+            {
+                this.AddToStock(Utility.getHospitalStock());
+            }
+            if (location.Name == "JojaMart")
+            {
+                this.AddToStock(Utility.getJojaStock());
+            }
+            if (location.Name == "FishShop")
+            {
+                this.AddToStock(Utility.getFishShopStock(player));
+            }
+            if (location.Name == "SandyShop")
+            {
+                var sandyShopStock = helper.Reflection
+                    .GetMethod(location, "sandyShopStock")
+                    .Invoke<Dictionary<ISalable, int[]>>();
+
+                this.AddToStock(sandyShopStock);
+            }
+            if (location.Name == "SeedShop" && Game1.getLocationFromName("SeedShop") is SeedShop seedShop)
+            {
+                this.AddToStock(seedShop.shopStock());
+            }
+            if (location.Name == "Forest" || location.Name == "BeachNightMarket")
+            {
+                this.AddToStock(Utility.getTravelingMerchantStock((int)(Game1.uniqueIDForThisGame + Game1.stats.DaysPlayed)));
+            }
+            if (location.Name == "Forest")
+            {
+                this.AddToStock(Utility.getHatStock());
+            }
+            if (location.Name == "Mine" && player.canUnderstandDwarves)
+            {
+                this.AddToStock(Utility.getDwarfShopStock());
+            }
+        }
+
+        private void AddToStock(Dictionary<ISalable, int[]> stock)
+        {
+            foreach (var kvp in stock)
+            {
+                this.Stock.Add((new SalableInfo(kvp.Key), kvp.Value.First()));
+            }
         }
     }
 
