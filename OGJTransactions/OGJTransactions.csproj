@@ -56,10 +56,22 @@
     <Compile Include="Framework\Models\SDateTime.cs" />
     <Compile Include="Framework\ConsoleCommands.cs" />
     <Compile Include="Framework\TransactionUtils.cs" />
-    <Compile Include="Framework\Models\Transaction.cs" />
     <Compile Include="Framework\Menus\TransactionLog.cs" />
     <Compile Include="Framework\Trackers\QuestClaimedTracker.cs" />
     <Compile Include="Framework\Events\QuestClaimedEventArgs.cs" />
+    <Compile Include="Framework\Models\Info\LocationInfo.cs" />
+    <Compile Include="Framework\Models\Info\StockInfo.cs" />
+    <Compile Include="Framework\Models\Info\HouseUpgradeInfo.cs" />
+    <Compile Include="Framework\Models\Info\FarmAnimalInfo.cs" />
+    <Compile Include="Framework\Models\Info\ItemInfo.cs" />
+    <Compile Include="Framework\Models\Info\InventoryItemInfo.cs" />
+    <Compile Include="Framework\Models\Info\ShippingBinItemInfo.cs" />
+    <Compile Include="Framework\Models\Info\ToolUpgradeInfo.cs" />
+    <Compile Include="Framework\Models\Info\BuildingInfo.cs" />
+    <Compile Include="Framework\Models\Info\QuestInfo.cs" />
+    <Compile Include="Framework\Models\Info\SalableInfo.cs" />
+    <Compile Include="Framework\Models\Transaction.cs" />
+    <Compile Include="Framework\ShopHistory.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
@@ -72,6 +84,7 @@
     <Folder Include="Framework\Trackers\" />
     <Folder Include="Framework\Models\" />
     <Folder Include="Framework\Menus\" />
+    <Folder Include="Framework\Models\Info\" />
   </ItemGroup>
   <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
   <Import Project="..\packages\Pathoschild.Stardew.ModBuildConfig.4.1.1\build\Pathoschild.Stardew.ModBuildConfig.targets" Condition="Exists('..\packages\Pathoschild.Stardew.ModBuildConfig.4.1.1\build\Pathoschild.Stardew.ModBuildConfig.targets')" />

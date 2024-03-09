@@ -6,6 +6,10 @@ using StardewValley;
 
 namespace OGJTransactions.Framework
 {
+    /// <summary>
+    /// Utility class for calling actions on farmers.
+    /// Every action will be called exactly once for every online farmer.
+    /// </summary>
     public static class FarmerInitializer
     {
         private static readonly List<Action<Farmer>> actions = new List<Action<Farmer>>();

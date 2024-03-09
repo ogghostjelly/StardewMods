@@ -4,14 +4,18 @@ using StardewValley;
 namespace OGJTransactions.Framework
 {
     /// <summary>
-    /// Utils for tracking.
+    /// Utilities for checking whether a <see cref="Farmer"/> should be tracked.
+    /// 
+    /// Designates a random player as the master tracker.
+    /// Every player that has the mod installed will track themselves.
+    /// Every player that doesn't have the mod installed will be tracked by the master tracker.
     /// </summary>
     internal static class TrackerUtils
     {
         private static bool hasSubscribed = false;
         private static Farmer cachedMasterTracker;
         
-        private static Farmer MasterTracker(this IModHelper helper)
+        private static Farmer GetMasterTracker(this IModHelper helper)
         {
             if (!hasSubscribed)
             {
@@ -25,6 +29,11 @@ namespace OGJTransactions.Framework
             return cachedMasterTracker;
         }
 
+        /// <summary>
+        /// The master tracker is the player with the largest UniqueMultiplayerID that has the mod.
+        /// Since the UMID is a random number, the master tracker will be selected randomly.
+        /// </summary>
+        /// <param name="helper">Helper.</param>
         private static void UpdateMasterTracker(IModHelper helper)
         {
             Farmer masterTracker = null;
@@ -43,11 +52,11 @@ namespace OGJTransactions.Framework
 
             cachedMasterTracker = masterTracker;
         }
-    
+        
         /// <summary>Checks if the specified <paramref>farmer</paramref> should be tracked by this client.</summary>
-        /// <returns><c>true</c>, if track was shoulded, <c>false</c> otherwise.</returns>
+        /// <returns><c>true</c>, if the player should be tracked, <c>false</c> otherwise.</returns>
         /// <param name="helper">Helper.</param>
-        /// <param name="farmer">Farmer.</param>
+        /// <param name="farmer">The farmer to be tracked.</param>
         public static bool ShouldTrack(IModHelper helper, Farmer farmer)
         {
             if (!Context.IsWorldReady)
@@ -59,7 +68,7 @@ namespace OGJTransactions.Framework
             if (HasThisMod(helper, farmer))
                 return false;
 
-            return helper.MasterTracker() == Game1.player;
+            return helper.GetMasterTracker() == Game1.player;
         }
         
         private static bool HasThisMod(IModHelper helper, Farmer farmer)

@@ -9,8 +9,27 @@ using StardewModdingAPI.Events;
 using StardewValley;
 using System.Linq;
 
+
+// prioritize shops with latest history
+// take advantage of stock changes by limitng x5 buy amount
+// if NetAudio "wand" sound effect && -250 money && in `BeachNightMarket` then bought warp home
+// who.currentLocation.netAudio.ActiveCues.Contains("wand");
+
+
 namespace OGJTransactions
 {
+    internal static class Debug
+    {
+        public static IModHelper Helper;
+        public static IMonitor Monitor;
+
+        internal static void Initialize(IModHelper helper, IMonitor monitor)
+        {
+            Helper = helper;
+            Monitor = monitor;
+        }
+    }
+
     internal sealed class ModEntry : Mod
     {
         private class DecayingData
@@ -73,6 +92,8 @@ namespace OGJTransactions
 
         public override void Entry(IModHelper helper)
         {
+            ShopHistory.Initialize(Helper, Monitor);
+            Debug.Initialize(Helper, Monitor);
             FarmerInitializer.Initialize(Helper);
             ConsoleCommands.Initialize(Helper, Monitor);
             TransactionUtils.Initialize(Helper, Monitor);

@@ -19,16 +19,14 @@ namespace OGJTransactions.Framework
 
         /// <summary>Where in modData the data is stored.</summary>
         public const string DATA_KEY = "money-history-data";
-    
+        
         public static void AddTransaction(Farmer player, Transaction value)
         {
             var data = GetTransactions(player);
             data.Add(value);
             SetTransactions(player, data);
         }
-    
-        /// <summary>Gets the data history.</summary>
-        /// <returns>The data.</returns>
+        
         public static List<Transaction> GetTransactions(Farmer player)
         {
             if (!player.modData.ContainsKey(DATA_KEY))

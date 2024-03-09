@@ -1,10 +1,19 @@
 ﻿<Properties>
-  <MonoDevelop.Ide.Workbench>
+  <MonoDevelop.Ide.Workbench ActiveDocument="OGJTransactions/ModEntry.cs">
+    <Files>
+      <File FileName="OGJTransactions/ModEntry.cs" Line="12" Column="1" />
+    </Files>
     <Pads>
       <Pad Id="ProjectPad">
         <State name="__root__">
           <Node name="StardewMods" expanded="True">
             <Node name="OGJTransactions" expanded="True">
+              <Node name="Framework" expanded="True">
+                <Node name="Models" expanded="True">
+                  <Node name="Info" expanded="True" />
+                </Node>
+                <Node name="Trackers" expanded="True" />
+              </Node>
               <Node name="ModEntry.cs" selected="True" />
             </Node>
           </Node>
