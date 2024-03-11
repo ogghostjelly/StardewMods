@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using OGJTransactions.Framework.Models.Info;
 using StardewModdingAPI;
 using StardewValley;
 
@@ -23,8 +24,9 @@ namespace OGJTransactions.Framework.Models
         public List<BuildingInfo> BoughtBuildings = new List<BuildingInfo>();
         public List<BuildingInfo> SoldBuildings = new List<BuildingInfo>();
         public List<QuestInfo> ClaimedQuests = new List<QuestInfo>();
+        public List<ShopStockChangeInfo> ShopPurchases = new List<ShopStockChangeInfo>();
+        public List<ShopStockInfo> ShopStockInLocation = new List<ShopStockInfo>();
         public LocationInfo Location;
-        public StockInfo ShopStockInLocation;
 
         public Transaction()
         {
@@ -33,8 +35,19 @@ namespace OGJTransactions.Framework.Models
 
         public virtual void OnAdding(IModHelper helper, Farmer player)
         {
+            foreach (var shop in ShopUtils.GetShopsInLocation(player.currentLocation.Name))
+            {
+                var previousStock = ShopUtils.History
+                    .GetPreviousStock(player.currentLocation.Name, player, shop.Name) ??
+                    shop.GetStock(player.currentLocation.Name, player);
+
+                foreach (var kvp in previousStock)
+                {
+                    this.ShopStockInLocation.Add(new ShopStockInfo(shop, kvp.Key, kvp.Value));
+                }
+            }
+
             this.Location = new LocationInfo(player.currentLocation);
-            this.ShopStockInLocation = new StockInfo(helper, player, player.currentLocation);
         }
 
         public string GetTitle()
@@ -51,16 +64,17 @@ namespace OGJTransactions.Framework.Models
                 yield return $"Located in {this.Location.GetDisplayName()}";
             }
 
-            if (this.ShopStockInLocation?.Stock != null &&
-                !UpgradedTools.Any() &&
-                !UpgradedHouses.Any() &&
-                !SoldFarmAnimals.Any() &&
-                !BoughtFarmAnimals.Any() &&
-                !InventoryInfo.Any() &&
-                !SoldShippingBinItems.Any() &&
-                !BoughtBuildings.Any() &&
-                !SoldBuildings.Any() &&
-                !ClaimedQuests.Any())
+            if (this.ShopStockInLocation.Any() &&
+                !this.UpgradedTools.Any() &&
+                !this.UpgradedHouses.Any() &&
+                !this.SoldFarmAnimals.Any() &&
+                !this.BoughtFarmAnimals.Any() &&
+                !this.InventoryInfo.Any() &&
+                !this.SoldShippingBinItems.Any() &&
+                !this.BoughtBuildings.Any() &&
+                !this.SoldBuildings.Any() &&
+                !this.ClaimedQuests.Any() &&
+                !this.ShopPurchases.Any())
             {
                 // If the amount of money the player lost
                 // is equivalent to the price of an item in the shop,
@@ -73,17 +87,15 @@ namespace OGJTransactions.Framework.Models
                 // so we account for that.
 
                 int loss = (this.OldMoney - this.NewMoney);
-                (SalableInfo, int)? found = null;
+                ShopStockInfo found = null;
 
-                foreach (var (salable, price, stock) in this.ShopStockInLocation.Stock)
+                foreach (var info in this.ShopStockInLocation)
                 {
-                    Debug.Monitor.Log($"checking {salable.Name} x{stock} {loss} == {price} or {price * Math.Min(5, stock)}");
-
-                    if (loss == price || loss == price * Math.Min(5, stock))
+                    if (loss == info.Price || loss == info.Price * Math.Min(5, info.Stock))
                     {
                         if (found == null)
                         {
-                            found = (salable, price);
+                            found = info;
                         }
                         else
                         {
@@ -93,10 +105,18 @@ namespace OGJTransactions.Framework.Models
                     }
                 }
 
-                if (found.HasValue)
+                if (found != null)
                 {
-                    (SalableInfo salable, int price) = found.Value;
-                    yield return $"Bought {salable.DisplayName} x{loss / price} from shop";
+                    yield return $"Bought {found.DisplayName} x{loss / found.Price} from {found.ShopName}";
+                }
+            }
+
+            foreach (var value in this.ShopPurchases)
+            {
+                var change = value.NewStock - value.OldStock;
+                if (change < 0)
+                {
+                    yield return $"Purchased {value.DisplayName} x{Math.Abs(change)} from {value.ShopName}";
                 }
             }
 

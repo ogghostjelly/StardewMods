@@ -1,4 +1,4 @@
-﻿namespace OGJTransactions.Framework.Models
+﻿namespace OGJTransactions.Framework.Models.Info
 {
     public class HouseUpgradeInfo
     {

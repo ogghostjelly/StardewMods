@@ -2,7 +2,7 @@
 using StardewValley;
 using SObject = StardewValley.Object;
 
-namespace OGJTransactions.Framework.Models
+namespace OGJTransactions.Framework.Models.Info
 {
     public class ItemInfo
     {

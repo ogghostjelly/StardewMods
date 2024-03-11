@@ -1,7 +1,7 @@
 ﻿using Newtonsoft.Json;
 using StardewValley.Buildings;
 
-namespace OGJTransactions.Framework.Models
+namespace OGJTransactions.Framework.Models.Info
 {
     public class BuildingInfo
     {

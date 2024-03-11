@@ -8,10 +8,10 @@ using OGJTransactions.Framework.Events;
 using StardewModdingAPI.Events;
 using StardewValley;
 using System.Linq;
+using OGJTransactions.Framework.Models.Info;
 
 
-// prioritize shops with latest history
-// take advantage of stock changes by limitng x5 buy amount
+// make info not readonly and have default constructor
 // if NetAudio "wand" sound effect && -250 money && in `BeachNightMarket` then bought warp home
 // who.currentLocation.netAudio.ActiveCues.Contains("wand");
 
@@ -89,23 +89,24 @@ namespace OGJTransactions
 
         private Dictionary<Farmer, DecayingData> data
             = new Dictionary<Farmer, DecayingData>();
-
+        
         public override void Entry(IModHelper helper)
         {
-            ShopHistory.Initialize(Helper, Monitor);
+            ShopUtils.Initialize(Helper, Monitor);
             Debug.Initialize(Helper, Monitor);
             FarmerInitializer.Initialize(Helper);
             ConsoleCommands.Initialize(Helper, Monitor);
             TransactionUtils.Initialize(Helper, Monitor);
 
             new MoneyChangedTracker(Helper, Monitor).Fired += OnMoneyChanged;
-			new InventoryModifiedTracker(Helper, Monitor).Fired += OnInventoryModified;
-			new BuildingListChangedTracker(Helper, Monitor).Fired += OnBuildingListChanged;
+            new InventoryModifiedTracker(Helper, Monitor).Fired += OnInventoryModified;
+            new BuildingListChangedTracker(Helper, Monitor).Fired += OnBuildingListChanged;
             new ShippingBinItemChangedTracker(Helper, Monitor).Fired += OnShippingBinItemChanged;
-			new FarmAnimalsChangedTracker(Helper, Monitor).Fired += OnFarmAnimalsChanged;
-			new ToolBeingUpgradedChangedTracker(Helper, Monitor).Fired += OnToolBeingUpgradedChanged;
-			new DaysUntilHouseUpgradeChangedTracker(Helper, Monitor).Fired += OnDaysUntilHouseUpgraded;
+            new FarmAnimalsChangedTracker(Helper, Monitor).Fired += OnFarmAnimalsChanged;
+            new ToolBeingUpgradedChangedTracker(Helper, Monitor).Fired += OnToolBeingUpgradedChanged;
+            new DaysUntilHouseUpgradeChangedTracker(Helper, Monitor).Fired += OnDaysUntilHouseUpgraded;
             new QuestClaimedTracker(Helper, Monitor).Fired += OnQuestClaimed;
+            ShopUtils.stockChangedTracker.Fired += OnStockChanged;
 
             Helper.Events.GameLoop.UpdateTicked += GameLoop_UpdateTicked;
             Helper.Events.GameLoop.Saving += GameLoop_Saving;
@@ -175,6 +176,43 @@ namespace OGJTransactions
                     .Add(new QuestInfo(e.Quest));
 
                 return true;
+            });
+        }
+
+        private void OnStockChanged(object sender, ShopStockChangedEventArgs e)
+        {
+            OnGenericEvent((value) =>
+            {
+                var difference = e.GetDifference();
+
+                foreach (var (key, val) in difference.Added)
+                {
+                    value.transaction.ShopPurchases.Add(new ShopStockChangeInfo(
+                        shop: e.Shop,
+                        salable: key,
+                        oldValue: new int[] { 0, 0 },
+                        newValue: val));
+                }
+
+                foreach (var (key, val) in difference.Removed)
+                {
+                    value.transaction.ShopPurchases.Add(new ShopStockChangeInfo(
+                        shop: e.Shop,
+                        salable: key,
+                        oldValue: val,
+                        newValue: new int[] { 0, 0 }));
+                }
+
+                foreach (var (key, oldValue, newValue) in difference.Changed)
+                {
+                    value.transaction.ShopPurchases.Add(new ShopStockChangeInfo(
+                        shop: e.Shop,
+                        salable: key,
+                        oldValue: oldValue,
+                        newValue: newValue));
+                }
+
+                return false;
             });
         }
 

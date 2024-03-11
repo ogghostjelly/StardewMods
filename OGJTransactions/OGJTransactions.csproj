@@ -60,7 +60,6 @@
     <Compile Include="Framework\Trackers\QuestClaimedTracker.cs" />
     <Compile Include="Framework\Events\QuestClaimedEventArgs.cs" />
     <Compile Include="Framework\Models\Info\LocationInfo.cs" />
-    <Compile Include="Framework\Models\Info\StockInfo.cs" />
     <Compile Include="Framework\Models\Info\HouseUpgradeInfo.cs" />
     <Compile Include="Framework\Models\Info\FarmAnimalInfo.cs" />
     <Compile Include="Framework\Models\Info\ItemInfo.cs" />
@@ -69,9 +68,13 @@
     <Compile Include="Framework\Models\Info\ToolUpgradeInfo.cs" />
     <Compile Include="Framework\Models\Info\BuildingInfo.cs" />
     <Compile Include="Framework\Models\Info\QuestInfo.cs" />
-    <Compile Include="Framework\Models\Info\SalableInfo.cs" />
     <Compile Include="Framework\Models\Transaction.cs" />
-    <Compile Include="Framework\ShopHistory.cs" />
+    <Compile Include="Framework\Trackers\ShopStockChangedTracker.cs" />
+    <Compile Include="Framework\ShopUtils.cs" />
+    <Compile Include="Framework\Events\ShopStockChangedEventArgs.cs" />
+    <Compile Include="Framework\Models\Info\ShopStockChangeInfo.cs" />
+    <Compile Include="Framework\Models\Info\SalableInfo.cs" />
+    <Compile Include="Framework\Models\Info\ShopStockInfo.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
