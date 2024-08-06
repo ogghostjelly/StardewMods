@@ -33,7 +33,7 @@ namespace OGJTransactions.Framework
             {
                 return new List<Transaction>();
             }
-            
+
             return JsonConvert.DeserializeObject<List<Transaction>>(player.modData[DATA_KEY]);
         }
         

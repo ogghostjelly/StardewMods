@@ -1,18 +1,20 @@
 ﻿using System;
 using System.Text;
-using Newtonsoft.Json;
 using StardewValley;
 
 namespace OGJTransactions.Framework.Models.Info
 {
     public class LocationInfo
     {
-        public readonly string Name;
+        public string Name;
 
-        [JsonConstructor]
-        public LocationInfo(string name)
+        public LocationInfo()
         {
-            this.Name = name;
+        }
+
+        public LocationInfo(GameLocation location)
+        {
+            this.Name = location.Name;
         }
 
         public string GetDisplayName()
@@ -32,11 +34,6 @@ namespace OGJTransactions.Framework.Models.Info
             }
 
             return builder.ToString().Trim();
-        }
-
-        public LocationInfo(GameLocation location)
-            : this(location.Name)
-        {
         }
     }
 }

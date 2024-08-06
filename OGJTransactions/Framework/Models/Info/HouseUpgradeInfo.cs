@@ -2,13 +2,18 @@
 {
     public class HouseUpgradeInfo
     {
-        public readonly int OldLevel;
-        public readonly int NewLevel;
+        public int OldLevel;
+        public int NewLevel;
+
+        public HouseUpgradeInfo()
+        {
+        }
 
         public HouseUpgradeInfo(int oldLevel, int newLevel)
         {
             this.OldLevel = oldLevel;
             this.NewLevel = newLevel;
         }
+
     }
 }

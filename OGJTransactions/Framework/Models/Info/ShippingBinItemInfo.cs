@@ -5,13 +5,13 @@ namespace OGJTransactions.Framework.Models.Info
 {
     public class ShippingBinItemInfo : ItemInfo
     {
-        public ShippingBinItemInfo(Item item) : base(item)
+        public ShippingBinItemInfo()
         {
         }
 
-        [JsonConstructor]
-        public ShippingBinItemInfo(string name, int stack, int quality) : base(name, stack, quality)
+        public ShippingBinItemInfo(Item item) : base(item)
         {
         }
+        
     }
 }

@@ -1,19 +1,19 @@
-﻿using Newtonsoft.Json;
-using StardewValley.Buildings;
+﻿using StardewValley.Buildings;
 
 namespace OGJTransactions.Framework.Models.Info
 {
     public class BuildingInfo
     {
-        public readonly string BuildingType;
+        public string BuildingType;
 
-        [JsonConstructor]
-        public BuildingInfo(string buildingType)
+        public BuildingInfo()
         {
-            this.BuildingType = buildingType;
         }
 
         public BuildingInfo(Building building)
-            : this(building.buildingType) { }
+        {
+            this.BuildingType = building.buildingType;
+        }
+
     }
 }

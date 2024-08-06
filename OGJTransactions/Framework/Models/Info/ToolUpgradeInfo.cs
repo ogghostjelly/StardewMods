@@ -1,16 +1,14 @@
-﻿using Newtonsoft.Json;
-using StardewValley;
+﻿using StardewValley;
 
 namespace OGJTransactions.Framework.Models.Info
 {
     public class ToolUpgradeInfo : ItemInfo
     {
-        public ToolUpgradeInfo(Item item) : base(item)
+        public ToolUpgradeInfo()
         {
         }
 
-        [JsonConstructor]
-        public ToolUpgradeInfo(string name, int stack, int quality) : base(name, stack, quality)
+        public ToolUpgradeInfo(Item item) : base(item)
         {
         }
     }

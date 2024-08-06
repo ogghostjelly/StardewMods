@@ -1,21 +1,16 @@
-﻿using Newtonsoft.Json;
-using StardewValley;
+﻿using StardewValley;
 using SObject = StardewValley.Object;
 
 namespace OGJTransactions.Framework.Models.Info
 {
     public class ItemInfo
     {
-        public readonly string Name;
-        public readonly int Stack;
-        public readonly int Quality;
+        public string Name;
+        public int Stack;
+        public int Quality;
 
-        [JsonConstructor]
-        public ItemInfo(string name, int stack, int quality)
+        public ItemInfo()
         {
-            this.Name = name;
-            this.Stack = stack;
-            this.Quality = quality;
         }
 
         public string GetQualityName()
@@ -31,6 +26,10 @@ namespace OGJTransactions.Framework.Models.Info
         }
 
         public ItemInfo(Item item)
-            : this(item.Name, item.Stack, item is SObject obj ? obj.Quality : -1) { }
+        {
+            this.Name = item.Name;
+            this.Stack = item.Stack;
+            this.Quality = item is SObject obj ? obj.Quality : -1;
+        }
     }
 }

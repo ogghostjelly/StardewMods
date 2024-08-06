@@ -1,21 +1,20 @@
-﻿using Newtonsoft.Json;
-using StardewValley;
+﻿using StardewValley;
 
 namespace OGJTransactions.Framework.Models.Info
 {
     public class FarmAnimalInfo
     {
-        public readonly string Name;
-        public readonly string DisplayType;
+        public string Name;
+        public string DisplayType;
 
-        [JsonConstructor]
-        public FarmAnimalInfo(string name, string displayType)
+        public FarmAnimalInfo()
         {
-            this.Name = name;
-            this.DisplayType = displayType;
         }
 
         public FarmAnimalInfo(FarmAnimal animal)
-            : this(animal.Name, animal.displayType) { }
+        {
+            this.Name = animal.Name;
+            this.DisplayType = animal.displayType;
+        }
     }
 }

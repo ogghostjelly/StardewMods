@@ -11,9 +11,20 @@ using System.Linq;
 using OGJTransactions.Framework.Models.Info;
 
 
-// make info not readonly and have default constructor
-// if NetAudio "wand" sound effect && -250 money && in `BeachNightMarket` then bought warp home
-// who.currentLocation.netAudio.ActiveCues.Contains("wand");
+/*
+ * [12:10:39 ERROR OGJTransactions] This mod failed in the Multiplayer.PeerDisconnected event. Technical details: 
+NullReferenceException: Object reference not set to an instance of an object.
+   at OGJTransactions.Framework.TrackerUtils.HasThisMod(IModHelper helper, Farmer farmer) in /home/johnny/Desktop/Git/MonoDevelop/StardewMods/OGJTransactions/Framework/TrackerUtils.cs:line 80
+   at OGJTransactions.Framework.TrackerUtils.UpdateMasterTracker(IModHelper helper) in /home/johnny/Desktop/Git/MonoDevelop/StardewMods/OGJTransactions/Framework/TrackerUtils.cs:line 43
+   at OGJTransactions.Framework.TrackerUtils.<>c__DisplayClass2_0.<GetMasterTracker>b__2(Object sender, PeerDisconnectedEventArgs e) in /home/johnny/Desktop/Git/MonoDevelop/StardewMods/OGJTransactions/Framework/TrackerUtils.cs:line 24
+   at StardewModdingAPI.Framework.Events.ManagedEvent`1.Raise(TEventArgs args) in SMAPI\Framework\Events\ManagedEvent.cs:line 101
+
+ * 
+ * see contributions to shipping bin
+ * getting cat breaks it
+ * backpack upgrade says sell and buy everything
+ * accept mail tracker get money
+*/
 
 
 namespace OGJTransactions

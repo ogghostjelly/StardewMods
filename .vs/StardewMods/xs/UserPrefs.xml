@@ -1,14 +1,23 @@
 ﻿<Properties>
-  <MonoDevelop.Ide.Workbench ActiveDocument="OGJTransactions/ModEntry.cs">
+  <MonoDevelop.Ide.Workbench ActiveDocument="OGJTransactions/Framework/Trackers/MoneyChangedTracker.cs">
     <Files>
-      <File FileName="OGJTransactions/ModEntry.cs" Line="13" Column="1" />
+      <File FileName="OGJTransactions/ModEntry.cs" Line="27" Column="3" />
+      <File FileName="OGJTransactions/Framework/Trackers/MoneyChangedTracker.cs" Line="21" Column="65" />
     </Files>
     <Pads>
       <Pad Id="ProjectPad">
         <State name="__root__">
           <Node name="StardewMods" expanded="True">
             <Node name="OGJTransactions" expanded="True">
-              <Node name="ModEntry.cs" selected="True" />
+              <Node name="Framework" expanded="True">
+                <Node name="Events" expanded="True" />
+                <Node name="Models" expanded="True">
+                  <Node name="Info" expanded="True" />
+                </Node>
+                <Node name="Trackers" expanded="True">
+                  <Node name="MoneyChangedTracker.cs" selected="True" />
+                </Node>
+              </Node>
             </Node>
           </Node>
         </State>

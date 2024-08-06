@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using Newtonsoft.Json;
 using OGJTransactions.Framework.Models.Info;
 using StardewModdingAPI;
 using StardewValley;
@@ -63,7 +64,7 @@ namespace OGJTransactions.Framework.Models
             {
                 yield return $"Located in {this.Location.GetDisplayName()}";
             }
-
+            
             if (this.ShopStockInLocation.Any() &&
                 !this.UpgradedTools.Any() &&
                 !this.UpgradedHouses.Any() &&
@@ -111,15 +112,6 @@ namespace OGJTransactions.Framework.Models
                 }
             }
 
-            foreach (var value in this.ShopPurchases)
-            {
-                var change = value.NewStock - value.OldStock;
-                if (change < 0)
-                {
-                    yield return $"Purchased {value.DisplayName} x{Math.Abs(change)} from {value.ShopName}";
-                }
-            }
-
             // If the player is in the blacksmith and lost 25 coins
             // then they probably processed a geode
             if (this.Location?.Name == "Blacksmith" && (this.NewMoney - this.OldMoney) == -25)
@@ -134,40 +126,9 @@ namespace OGJTransactions.Framework.Models
                 yield return $"Bought Deep-Sea Fishing Tour";
             }
 
-            foreach (var value in this.InventoryInfo)
-            {
-                var change = value.NewStack - value.OldStack;
-                yield return $"{(change >= 0 ? "Bought" : "Sold")} {(value.Quality > 0 ? $"{value.GetQualityName()} " : "")}{value.Name} x{Math.Abs(change)}";
-            }
-
-            foreach (var value in this.SoldShippingBinItems)
-            {
-                yield return $"Sold {(value.Quality > 0 ? $"{value.GetQualityName()} " : "")}{value.Name} x{Math.Abs(value.Stack)} in the shipping bin";
-            }
-
             foreach (var value in this.BoughtBuildings)
             {
                 yield return $"Bought building {value.BuildingType}";
-            }
-
-            foreach (var value in this.SoldBuildings)
-            {
-                yield return $"Sold building {value.BuildingType}";
-            }
-
-            foreach (var value in this.UpgradedHouses)
-            {
-                yield return $"Upgraded house from {value.OldLevel} to {value.NewLevel}";
-            }
-
-            foreach (var value in this.BoughtFarmAnimals)
-            {
-                yield return $"Bought animal {value.DisplayType} named \"{value.Name}\"";
-            }
-
-            foreach (var value in this.SoldFarmAnimals)
-            {
-                yield return $"Sold animal {value.DisplayType} named \"{value.Name}\"";
             }
 
             foreach (var value in this.UpgradedTools)
@@ -178,6 +139,46 @@ namespace OGJTransactions.Framework.Models
             foreach (var value in this.ClaimedQuests)
             {
                 yield return $"Claimed quest \"{value.Name}\"";
+            }
+
+            foreach (var value in this.UpgradedHouses)
+            {
+                yield return $"Upgraded house from {value.OldLevel} to {value.NewLevel}";
+            }
+
+            foreach (var value in this.InventoryInfo)
+            {
+                var change = value.NewStack - value.OldStack;
+                yield return $"{(change >= 0 ? "Bought" : "Sold")} {(value.Quality > 0 ? $"{value.GetQualityName()} " : "")}{value.Name} x{Math.Abs(change)}";
+            }
+
+            foreach (var value in this.ShopPurchases)
+            {
+                var change = value.NewStock - value.OldStock;
+                if (change < 0 && !(value.ShopName == "BlacksmithUpgrade" && this.UpgradedTools.Any()) )
+                {
+                    yield return $"Bought {value.DisplayName} x{Math.Abs(change)} from {value.ShopName}";
+                }
+            }
+
+            foreach (var value in this.SoldShippingBinItems)
+            {
+                yield return $"Sold {(value.Quality > 0 ? $"{value.GetQualityName()} " : "")}{value.Name} x{Math.Abs(value.Stack)} in the shipping bin";
+            }
+
+            foreach (var value in this.SoldBuildings)
+            {
+                yield return $"Sold building {value.BuildingType}";
+            }
+
+            foreach (var value in this.BoughtFarmAnimals)
+            {
+                yield return $"Bought animal {value.DisplayType} named \"{value.Name}\"";
+            }
+
+            foreach (var value in this.SoldFarmAnimals)
+            {
+                yield return $"Sold animal {value.DisplayType} named \"{value.Name}\"";
             }
         }
 
