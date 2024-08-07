@@ -21,17 +21,17 @@ namespace OGJTransactions.Framework.Models
 
         [JsonConstructor]
         public SDateTime()
-            : base(1, "spring")
+            : base(1, Season.Spring)
         {
         }
 
-        public SDateTime(int day, string season, int timeOfDay, int gameTimeInterval = 0) : base(day, season)
+        public SDateTime(int day, Season season, int timeOfDay, int gameTimeInterval = 0) : base(day, season)
         {
             this.timeOfDay = timeOfDay;
             this.gameTimeInterval = gameTimeInterval;
         }
 
-        public SDateTime(int day, string season, int year, int timeOfDay, int gameTimeInterval = 0) : base(day, season, year)
+        public SDateTime(int day, Season season, int year, int timeOfDay, int gameTimeInterval = 0) : base(day, season, year)
         {
             this.timeOfDay = timeOfDay;
             this.gameTimeInterval = gameTimeInterval;

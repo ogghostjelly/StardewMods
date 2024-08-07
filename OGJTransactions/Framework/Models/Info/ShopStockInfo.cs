@@ -4,7 +4,7 @@ using StardewValley;
 
 namespace OGJTransactions.Framework.Models.Info
 {
-    public class ShopStockInfo : SalableInfo
+    /*public class ShopStockInfo : SalableInfo
     {
         public string ShopName;
         public int Stock;
@@ -21,5 +21,5 @@ namespace OGJTransactions.Framework.Models.Info
             this.Stock = value[1];
             this.Price = value[0];
         }
-}
+    }*/
 }

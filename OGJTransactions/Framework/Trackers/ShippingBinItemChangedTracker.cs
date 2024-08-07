@@ -3,6 +3,8 @@ using OGJTransactions.Framework.Events;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
+using OGJTransactions.Framework.Utils;
+using StardewValley.Inventories;
 
 namespace OGJTransactions.Framework.Trackers
 {
@@ -17,15 +19,46 @@ namespace OGJTransactions.Framework.Trackers
 
         private void OnSaveLoaded(object sender, SaveLoadedEventArgs args)
         {
-            var sharedShippingBin = Helper.Reflection.GetField<NetCollection<Item>>(Game1.getFarm(), "sharedShippingBin").GetValue();
-            sharedShippingBin.OnValueAdded += (value) => OnFired(null, value, true);
-            sharedShippingBin.OnValueRemoved += (value) => OnFired(null, value, false);
+            var sharedShippingBin = Helper.Reflection.GetField<NetRef<Inventory>>(Game1.getFarm(), "sharedShippingBin").GetValue();
+
+            new InventoryChangedTracker(Helper, Monitor, sharedShippingBin.Value).Fired += (_, e) =>
+            {
+                if (e.QuantityChanged)
+                {
+                    return;
+                }
+
+                if (e.OldItem == null && e.NewItem != null)
+                {
+                    OnFired(null, e.OldItem, true);
+                }
+
+                if (e.OldItem != null && e.NewItem == null)
+                {
+                    OnFired(null, e.OldItem, false);
+                }
+            };
         }
 
         private void InitializeFarmer(Farmer farmer)
         {
-            farmer.personalShippingBin.OnValueAdded += (value) => OnFired(farmer, value, true);
-            farmer.personalShippingBin.OnValueRemoved += (value) => OnFired(farmer, value, false);
+            new InventoryChangedTracker(Helper, Monitor, farmer.personalShippingBin.Value).Fired += (sender, e) =>
+            {
+                if (e.QuantityChanged)
+                {
+                    return;
+                }
+
+                if (e.OldItem == null && e.NewItem != null)
+                {
+                    OnFired(farmer, e.OldItem, true);
+                }
+
+                if (e.OldItem != null && e.NewItem == null)
+                {
+                    OnFired(farmer, e.OldItem, false);
+                }
+            };
         }
 
         private void OnFired(Farmer player, Item item, bool added)

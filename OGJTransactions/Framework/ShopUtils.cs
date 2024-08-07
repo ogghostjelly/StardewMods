@@ -7,7 +7,8 @@ using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
 using StardewValley.Locations;
-
+using StardewValley.Menus;
+/*
 namespace OGJTransactions.Framework
 {
     public class Shop
@@ -241,3 +242,4 @@ namespace OGJTransactions.Framework
         }
     }
 }
+*/

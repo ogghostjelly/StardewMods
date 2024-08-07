@@ -7,7 +7,7 @@ using StardewValley;
 
 namespace OGJTransactions.Framework.Trackers
 {
-    public class ShopStockChangedTracker : Tracker<ShopStockChangedEventArgs>
+    /*public class ShopStockChangedTracker : Tracker<ShopStockChangedEventArgs>
     {
         private Dictionary<(string location, Farmer player), Dictionary<string, Dictionary<ISalable, int[]>>> cachedStocks
             = new Dictionary<(string location, Farmer player), Dictionary<string, Dictionary<ISalable, int[]>>>();
@@ -84,5 +84,5 @@ namespace OGJTransactions.Framework.Trackers
                 }
             }
         }
-    }
+    }*/
 }

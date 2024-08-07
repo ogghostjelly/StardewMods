@@ -2,7 +2,7 @@
 
 namespace OGJTransactions.Framework.Models.Info
 {
-    public class ShopStockChangeInfo : SalableInfo
+    /*public class ShopStockChangeInfo : SalableInfo
     {
         public string ShopName;
         public int OldStock;
@@ -23,5 +23,5 @@ namespace OGJTransactions.Framework.Models.Info
             this.OldPrice = oldValue[0];
             this.NewPrice = newValue[0];
         }
-    }
+    }*/
 }

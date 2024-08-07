@@ -25,8 +25,8 @@ namespace OGJTransactions.Framework.Models
         public List<BuildingInfo> BoughtBuildings = new List<BuildingInfo>();
         public List<BuildingInfo> SoldBuildings = new List<BuildingInfo>();
         public List<QuestInfo> ClaimedQuests = new List<QuestInfo>();
-        public List<ShopStockChangeInfo> ShopPurchases = new List<ShopStockChangeInfo>();
-        public List<ShopStockInfo> ShopStockInLocation = new List<ShopStockInfo>();
+        //public List<ShopStockChangeInfo> ShopPurchases = new List<ShopStockChangeInfo>();
+        //public List<ShopStockInfo> ShopStockInLocation = new List<ShopStockInfo>();
         public LocationInfo Location;
 
         public Transaction()
@@ -36,7 +36,7 @@ namespace OGJTransactions.Framework.Models
 
         public virtual void OnAdding(IModHelper helper, Farmer player)
         {
-            foreach (var shop in ShopUtils.GetShopsInLocation(player.currentLocation.Name))
+            /*foreach (var shop in ShopUtils.GetShopsInLocation(player.currentLocation.Name))
             {
                 var previousStock = ShopUtils.History
                     .GetPreviousStock(player.currentLocation.Name, player, shop.Name) ??
@@ -46,14 +46,14 @@ namespace OGJTransactions.Framework.Models
                 {
                     this.ShopStockInLocation.Add(new ShopStockInfo(shop, kvp.Key, kvp.Value));
                 }
-            }
+            }*/
 
             this.Location = new LocationInfo(player.currentLocation);
         }
 
         public string GetTitle()
         {
-            return $"{this.NewMoney - this.OldMoney: $0,0;-$#,#} {char.ToUpper(this.Time.Season.First())}{this.Time.Day} Y{this.Time.Year} at {this.Time.ToTimeString()}";
+            return $"{this.NewMoney - this.OldMoney: $0,0;-$#,#} {char.ToUpper(this.Time.Season.ToString().First())}{this.Time.Day} Y{this.Time.Year} at {this.Time.ToTimeString()}";
         }
 
         public IEnumerable<string> GetNotes()
@@ -65,7 +65,7 @@ namespace OGJTransactions.Framework.Models
                 yield return $"Located in {this.Location.GetDisplayName()}";
             }
             
-            if (this.ShopStockInLocation.Any() &&
+            /*if (this.ShopStockInLocation.Any() &&
                 !this.UpgradedTools.Any() &&
                 !this.UpgradedHouses.Any() &&
                 !this.SoldFarmAnimals.Any() &&
@@ -110,7 +110,7 @@ namespace OGJTransactions.Framework.Models
                 {
                     yield return $"Bought {found.DisplayName} x{loss / found.Price} from {found.ShopName}";
                 }
-            }
+            }*/
 
             // If the player is in the blacksmith and lost 25 coins
             // then they probably processed a geode
@@ -152,14 +152,14 @@ namespace OGJTransactions.Framework.Models
                 yield return $"{(change >= 0 ? "Bought" : "Sold")} {(value.Quality > 0 ? $"{value.GetQualityName()} " : "")}{value.Name} x{Math.Abs(change)}";
             }
 
-            foreach (var value in this.ShopPurchases)
+            /*foreach (var value in this.ShopPurchases)
             {
                 var change = value.NewStock - value.OldStock;
                 if (change < 0 && !(value.ShopName == "BlacksmithUpgrade" && this.UpgradedTools.Any()) )
                 {
                     yield return $"Bought {value.DisplayName} x{Math.Abs(change)} from {value.ShopName}";
                 }
-            }
+            }*/
 
             foreach (var value in this.SoldShippingBinItems)
             {

@@ -1,77 +1,60 @@
-﻿using System.Collections.Generic;
-using Netcode;
-using OGJTransactions.Framework.Events;
+﻿using System;
+using System.Collections.Generic;
 using StardewModdingAPI;
-using StardewModdingAPI.Events;
 using StardewValley;
-
 
 namespace OGJTransactions.Framework.Trackers
 {
-    /// <summary>
-    /// Tracks when a <see cref="Farmer"/>s money changes.
-    /// See also <seealso cref="MoneyChangedEventArgs"/>
-    /// </summary>
-    public class MoneyChangedTracker : Tracker<MoneyChangedEventArgs>
+    public class MoneyChangedEventArgs : EventArgs
     {
-        // Short explanation on how SDV stores money.
-        // SDV Stores the farmers money in 2 places: FarmerTeam.individualMoney and FarmerTeam.money
-        // The game will switch between these two storage spaces, depending on wether use separate wallets is on or not
-        
-        private Dictionary<long, NetFieldBase<int, NetIntDelta>.FieldChange> connections
-            = new Dictionary<long, NetFieldBase<int, NetIntDelta>.FieldChange>();
+        public readonly Farmer Player;
+        public readonly int OldMoney;
+        public readonly int NewMoney;
 
-        public MoneyChangedTracker(IModHelper Helper, IMonitor Monitor) : base(Helper, Monitor)
+        public MoneyChangedEventArgs(Farmer farmer, int oldValue, int newValue)
+        {
+            this.Player = farmer;
+            this.OldMoney = oldValue;
+            this.NewMoney = newValue;
+        }
+    }
+
+    public sealed class MoneyChangedTracker : Tracker<MoneyChangedEventArgs>
+    {
+        public MoneyChangedTracker(IModHelper helper, IMonitor monitor) : base(helper, monitor)
         {
             Helper.Events.GameLoop.SaveLoaded += GameLoop_SaveLoaded;
-            Helper.Events.GameLoop.ReturnedToTitle += GameLoop_ReturnedToTitle;
         }
 
-        void GameLoop_SaveLoaded(object sender, SaveLoadedEventArgs e)
+        void GameLoop_SaveLoaded(object sender, StardewModdingAPI.Events.SaveLoadedEventArgs e)
         {
-            Game1.player.team.individualMoney.OnValueAdded += IndividualMoney_OnValueAdded;
-            Game1.player.team.individualMoney.OnValueRemoved += IndividualMoney_OnValueRemoved;
-            Game1.player.team.money.fieldChangeEvent += Money_FieldChangeEvent;
+            Game1.player.teamRoot.Value.money.fieldChangeEvent += (field, oldValue, newValue) =>
+            {
+                OnFired(new MoneyChangedEventArgs(
+                    farmer: null,
+                    oldValue: oldValue,
+                    newValue: newValue
+                ));
+            };
 
-            foreach (var kvp in Game1.player.team.individualMoney.Pairs)
+            foreach (KeyValuePair<long, Netcode.NetIntDelta> kvp in Game1.player.teamRoot.Value.individualMoney.Pairs)
             {
                 IndividualMoney_OnValueAdded(kvp.Key, kvp.Value);
             }
+
+            Game1.player.teamRoot.Value.individualMoney.OnValueAdded += IndividualMoney_OnValueAdded;
         }
 
-        void GameLoop_ReturnedToTitle(object sender, ReturnedToTitleEventArgs e)
+        void IndividualMoney_OnValueAdded(long key, Netcode.NetIntDelta value)
         {
-            connections.Clear();
-        }
-
-
-        void IndividualMoney_OnValueAdded(long key, NetIntDelta value)
-        {
-            connections.Add(key, (field, oldValue, newValue) =>
+            value.fieldChangeEvent += (field, oldValue, newValue) =>
             {
                 OnFired(new MoneyChangedEventArgs(
-                    player: Game1.getFarmer(key),
-                    oldMoney: oldValue,
-                    newMoney: newValue
+                    farmer: Game1.getFarmer(key),
+                    oldValue: oldValue,
+                    newValue: newValue
                 ));
-            });
-
-            value.fieldChangeEvent += connections[key];
-        }
-
-        void IndividualMoney_OnValueRemoved(long key, NetIntDelta value)
-        {
-            value.fieldChangeEvent -= connections[key];
-            connections.Remove(key);
-        }
-
-        void Money_FieldChangeEvent(NetIntDelta field, int oldValue, int newValue)
-        {
-            OnFired(new MoneyChangedEventArgs(
-                player: null,
-                oldMoney: oldValue,
-                newMoney: newValue
-            ));
+            };
         }
 
     }

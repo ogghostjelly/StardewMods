@@ -6,6 +6,8 @@ using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
 using StardewValley.Quests;
+using StardewValley.SpecialOrders;
+using OGJTransactions.Framework.Utils;
 
 namespace OGJTransactions.Framework.Trackers
 {
@@ -88,7 +90,7 @@ namespace OGJTransactions.Framework.Trackers
                 return;
             }
 
-            if (!quest.completed)
+            if (!quest.completed.Value)
             {
                 return;
             }

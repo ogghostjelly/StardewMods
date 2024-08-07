@@ -9,6 +9,7 @@ using StardewModdingAPI.Events;
 using StardewValley;
 using System.Linq;
 using OGJTransactions.Framework.Models.Info;
+using OGJTransactions.Framework.Utils;
 
 
 /*
@@ -103,21 +104,21 @@ namespace OGJTransactions
         
         public override void Entry(IModHelper helper)
         {
-            ShopUtils.Initialize(Helper, Monitor);
+            //ShopUtils.Initialize(Helper, Monitor);
             Debug.Initialize(Helper, Monitor);
             FarmerInitializer.Initialize(Helper);
             ConsoleCommands.Initialize(Helper, Monitor);
             TransactionUtils.Initialize(Helper, Monitor);
 
             new MoneyChangedTracker(Helper, Monitor).Fired += OnMoneyChanged;
-            new InventoryModifiedTracker(Helper, Monitor).Fired += OnInventoryModified;
+            new FarmerInventoryChangedTracker(Helper, Monitor).Fired += OnInventoryModified;
             new BuildingListChangedTracker(Helper, Monitor).Fired += OnBuildingListChanged;
             new ShippingBinItemChangedTracker(Helper, Monitor).Fired += OnShippingBinItemChanged;
             new FarmAnimalsChangedTracker(Helper, Monitor).Fired += OnFarmAnimalsChanged;
             new ToolBeingUpgradedChangedTracker(Helper, Monitor).Fired += OnToolBeingUpgradedChanged;
             new DaysUntilHouseUpgradeChangedTracker(Helper, Monitor).Fired += OnDaysUntilHouseUpgraded;
             new QuestClaimedTracker(Helper, Monitor).Fired += OnQuestClaimed;
-            ShopUtils.stockChangedTracker.Fired += OnStockChanged;
+            //ShopUtils.stockChangedTracker.Fired += OnStockChanged;
 
             Helper.Events.GameLoop.UpdateTicked += GameLoop_UpdateTicked;
             Helper.Events.GameLoop.Saving += GameLoop_Saving;
@@ -190,7 +191,7 @@ namespace OGJTransactions
             });
         }
 
-        private void OnStockChanged(object sender, ShopStockChangedEventArgs e)
+        /*private void OnStockChanged(object sender, ShopStockChangedEventArgs e)
         {
             OnGenericEvent((value) =>
             {
@@ -225,7 +226,7 @@ namespace OGJTransactions
 
                 return false;
             });
-        }
+        }*/
 
         private void OnDaysUntilHouseUpgraded(object sender, DaysUntilHouseUpgradeChangedEventArgs e)
         {
@@ -271,7 +272,7 @@ namespace OGJTransactions
             });
         }
 
-        private void OnInventoryModified(object sender, InventoryModifiedEventArgs e)
+        private void OnInventoryModified(object sender, FarmerInventoryChangedEventArgs e)
         {
             OnFarmerEvent(e.Player, (value) =>
             {

@@ -12,7 +12,7 @@ namespace OGJTransactions.Framework.Models.Info
 
         public BuildingInfo(Building building)
         {
-            this.BuildingType = building.buildingType;
+            this.BuildingType = building.buildingType.Value;
         }
 
     }

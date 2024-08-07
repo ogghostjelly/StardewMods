@@ -2,6 +2,7 @@
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
+using OGJTransactions.Framework.Utils;
 
 namespace OGJTransactions.Framework.Trackers
 {
@@ -15,13 +16,15 @@ namespace OGJTransactions.Framework.Trackers
 
         private void OnSaveLoaded(object sender, SaveLoadedEventArgs args)
         {
-            Utility.ForAllLocations((location) =>
+            Utility.ForEachLocation((location) =>
             {
                 if (location is AnimalHouse)
                 {
                     ((AnimalHouse)location).animals.OnValueAdded += (key, value) => OnFired(location, value, true);
                     ((AnimalHouse)location).animals.OnValueRemoved += (key, value) => OnFired(location, value, false);
                 }
+
+                return true;
             });
         }
 

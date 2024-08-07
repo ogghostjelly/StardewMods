@@ -1,8 +1,8 @@
 ﻿<Properties>
-  <MonoDevelop.Ide.Workbench ActiveDocument="OGJTransactions/Framework/Trackers/MoneyChangedTracker.cs">
+  <MonoDevelop.Ide.Workbench ActiveDocument="OGJTransactions/Framework/Trackers/ShippingBinItemChangedTracker.cs">
     <Files>
-      <File FileName="OGJTransactions/ModEntry.cs" Line="27" Column="3" />
-      <File FileName="OGJTransactions/Framework/Trackers/MoneyChangedTracker.cs" Line="21" Column="65" />
+      <File FileName="OGJTransactions/Framework/ConsoleCommands.cs" Line="1" Column="1" />
+      <File FileName="OGJTransactions/Framework/Trackers/ShippingBinItemChangedTracker.cs" Line="20" Column="10" />
     </Files>
     <Pads>
       <Pad Id="ProjectPad">
@@ -15,8 +15,9 @@
                   <Node name="Info" expanded="True" />
                 </Node>
                 <Node name="Trackers" expanded="True">
-                  <Node name="MoneyChangedTracker.cs" selected="True" />
+                  <Node name="ShippingBinItemChangedTracker.cs" selected="True" />
                 </Node>
+                <Node name="Utils" expanded="True" />
               </Node>
             </Node>
           </Node>

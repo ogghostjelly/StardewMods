@@ -4,7 +4,7 @@ using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
 
-namespace OGJTransactions.Framework
+namespace OGJTransactions.Framework.Utils
 {
     /// <summary>
     /// Utility class for calling actions on farmers.
