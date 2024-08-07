@@ -1,13 +1,22 @@
 ﻿<Properties>
   <MonoDevelop.Ide.Workbench ActiveDocument="OGJTransactions/ModEntry.cs">
     <Files>
-      <File FileName="OGJTransactions/ModEntry.cs" Line="8" Column="10" />
+      <File FileName="OGJTransactions/ModEntry.cs" Line="56" Column="74" />
+      <File FileName="OGJTransactions/Framework/Models/Transaction.cs" Line="31" Column="10" />
+      <File FileName="OGJTransactions/Framework/Models/SDateTime.cs" Line="26" Column="10" />
     </Files>
     <Pads>
       <Pad Id="ProjectPad">
         <State name="__root__">
           <Node name="StardewMods" expanded="True">
             <Node name="OGJTransactions" expanded="True">
+              <Node name="References" expanded="True" />
+              <Node name="Packages" expanded="True" />
+              <Node name="Framework" expanded="True">
+                <Node name="Models" expanded="True" />
+                <Node name="Tracker" expanded="True" />
+                <Node name="Utils" expanded="True" />
+              </Node>
               <Node name="ModEntry.cs" selected="True" />
             </Node>
           </Node>
