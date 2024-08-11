@@ -1,245 +1,129 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
-using OGJTransactions.Framework.Events;
-using OGJTransactions.Framework.Trackers;
-using StardewModdingAPI;
-using StardewModdingAPI.Events;
-using StardewValley;
-using StardewValley.Locations;
-using StardewValley.Menus;
-/*
+
 namespace OGJTransactions.Framework
 {
-    public class Shop
-    {
-        public readonly string Name;
-        private readonly Func<Shop, string, Farmer, Dictionary<ISalable, int[]>> getStock;
-        private readonly Func<Shop, string, bool> isInLocation;
-
-        public Shop(
-            string name,
-            Func<Shop, string, Farmer, Dictionary<ISalable, int[]>> getStock,
-            Func<Shop, string, bool> isInLocation)
-        {
-            this.Name = name;
-            this.getStock = getStock;
-            this.isInLocation = isInLocation;
-        }
-
-        public Dictionary<ISalable, int[]> GetStock(string location, Farmer player) => this.getStock(this, location, player);
-        public bool IsInLocation(string location) => this.isInLocation(this, location);
-    }
-
     public static class ShopUtils
     {
-        public static IEnumerable<Shop> GetShops()
+        private static readonly Dictionary<string, List<string>> locationToShops = new Dictionary<string, List<string>>();
+
+        static ShopUtils()
         {
-            if (Game1.CurrentEvent?.festivalShops != null)
+            foreach (var kvp in shopToLocations)
             {
-                foreach (var kvp in Game1.CurrentEvent?.festivalShops)
+                foreach (var location in kvp.Value)
                 {
-                    yield return new Shop(
-                        $"Festival{kvp.Key}",
-                        (shop, location, player) => kvp.Value,
-                        (shop, location) => true);
-                }
-            }
-
-            yield return new Shop("BlueBoat",
-                (shop, location, player) =>
-                {
-                    if (Game1.getLocationFromName("BeachNightMarket")
-                            is BeachNightMarket marketLocation)
+                    if (!locationToShops.ContainsKey(location))
                     {
-                        return marketLocation.getBlueBoatStock();
+                        locationToShops.Add(location, new List<string>());
                     }
-                    return null;
-                },
-                (shop, location) => location == "BeachNightMarket");
 
-            yield return new Shop("MagicShop",
-                (shop, location, player) => {
-                    if (Game1.getLocationFromName(location) is BeachNightMarket marketLocation)
-                    {
-                        return marketLocation.geMagicShopStock();
-                    }
-                    return null;
-                },
-                (shop, location) => location == "BeachNightMarket");
-
-            yield return new Shop("Blacksmith",
-                (shop, location, player) =>
-                {
-                    return Utility.getBlacksmithStock();
-                },
-                (shop, location) => location == "Blacksmith");
-
-            yield return new Shop("BlacksmithUpgrade",
-                (shop, location, player) =>
-                {
-                    return Utility.getBlacksmithUpgradeStock(player);
-                },
-                (shop, location) => location == "Blacksmith");
-
-            yield return new Shop("AnimalShop",
-                (shop, location, player) =>
-                {
-                    return Utility.getAnimalShopStock();
-                },
-                (shop, location) => location == "AnimalShop");
-            yield return new Shop("Saloon",
-                (shop, location, player) =>
-                {
-                    return Utility.getSaloonStock();
-                },
-                (shop, location) => location == "Saloon");
-            yield return new Shop("AdventureShop",
-                (shop, location, player) =>
-                {
-                     return Utility.getAdventureShopStock();
-                },
-                (shop, location) => location == "AdventureGuild");
-            yield return new Shop("AdventureRecovery",
-                (shop, location, player) =>
-                {
-                    return Utility.getAdventureRecoveryStock();
-                },
-                (shop, location) => location == "AdventureGuild");
-            yield return new Shop("Carpenter",
-                (shop, location, player) =>
-                {
-                    return Utility.getCarpenterStock();
-                },
-                (shop, location) => location == "ScienceHouse");
-            yield return new Shop("Hospital",
-                (shop, location, player) =>
-                {
-                    return Utility.getHospitalStock();
-                },
-                (shop, location) => location == "Hospital");
-            yield return new Shop("Joja",
-                (shop, location, player) =>
-                {
-                    return Utility.getJojaStock();
-                },
-                (shop, location) => location == "JojaMart");
-            yield return new Shop("FishShop",
-                (shop, location, player) =>
-                {
-                    return Utility.getFishShopStock(player);
-                },
-                (shop, location) => location == "FishShop");
-            yield return new Shop("ShadowShop",
-                (shop, location, player) =>
-                {
-                     if (Game1.getLocationFromName(location) is Sewer sewerLocation)
-                     {
-                         return sewerLocation.getShadowShopStock();
-                     }
-                     return null;
-                },
-                (shop, location) => location == "Sewer");
-            yield return new Shop("SandyShop",
-                (shop, location, player) => {
-                    var sandyLocation = Game1.getLocationFromName(location);
-                    return Helper.Reflection
-                             .GetMethod(sandyLocation, "sandyShopStock")
-                             .Invoke<Dictionary<ISalable, int[]>>();
-                },
-                (shop, location) => location == "SandyHouse");
-            yield return new Shop("SeedShop",
-                (shop, location, player) => {
-                    if (Game1.getLocationFromName(location) is SeedShop seedShopLocation)
-                    {
-                        return seedShopLocation.shopStock();
-                    }
-                    return null;
-                },
-                (shop, location) => location == "SeedShop");
-            yield return new Shop("Hat",
-                (shop, location, player) => {
-                    return Utility.getHatStock();
-                },
-                (shop, location) => location == "Forest");
-            yield return new Shop("TravelingMerchant",
-                (shop, location, player) => {
-                    return Utility.getTravelingMerchantStock(
-                                (int)(Game1.uniqueIDForThisGame +
-                                Game1.stats.DaysPlayed));
-                },
-                (shop, location)
-                    => (location == "Forest" && Game1.getLocationFromName(location) is Forest forest && forest.travelingMerchantDay) ||
-                        location == "BeachNightMarket");
-            yield return new Shop("DwarfShop",
-                (shop, location, player) =>
-                {
-                    return Utility.getDwarfShopStock();
-                },
-                (shop, location) => location == "Mine");
-        }
-
-        private static IModHelper Helper;
-        private static IMonitor Monitor;
-        public static ShopStockChangedTracker stockChangedTracker;
-
-        internal static void Initialize(IModHelper helper, IMonitor monitor)
-        {
-            Helper = helper;
-            Monitor = monitor;
-            stockChangedTracker = new ShopStockChangedTracker(Helper, Monitor);
-
-            History.InitHistory();
-        }
-
-        public static IEnumerable<Shop> GetShopsInLocation(string location)
-        {
-            foreach (var shop in GetShops())
-            {
-                if (shop.IsInLocation(location))
-                {
-                    yield return shop;
+                    locationToShops[location].Add(kvp.Key);
                 }
             }
         }
 
-        public static class History
+        private static readonly Dictionary<string, string[]> shopToLocations = new Dictionary<string, string[]>()
         {
-            private static Dictionary<(string location, Farmer player), Dictionary<string, Dictionary<ISalable, int[]>>> previousStocks
-                = new Dictionary<(string location, Farmer player), Dictionary<string, Dictionary<ISalable, int[]>>>();
+            ["AdventureGuildRecovery"] = new string[] { "AdventureGuild" },
+            ["AdventureShop"] = new string[] { "AdventureGuild" },
+            ["AnimalShop"] = new string[] { "AnimalShop" },
+            ["PetAdoption"] = new string[] { "AnimalShop" },
+            ["Blacksmith"] = new string[] { "Blacksmith" },
+            ["ClintUpgrade"] = new string[] { "Blacksmith" },
+            /*
+            ["BoxOffice"] = new string[] { },
+            ["Carpenter"] = new string[] { },
+            ["Casino"] = new string[] { },
+            ["Concessions"] = new string[] { },
+            ["DesertFestival_Abigail"] = new string[] { },
+            ["DesertFestival_Maru"] = new string[] { },
+            ["DesertFestival_Emily"] = new string[] { },
+            ["DesertFestival_Leah"] = new string[] { },
+            ["DesertFestival_Harvey"] = new string[] { },
+            ["DesertFestival_Pierre"] = new string[] { },
+            ["DesertFestival_Sam"] = new string[] { },
+            ["DesertFestival_Sebastian"] = new string[] { },
+            ["DesertFestival_Alex"] = new string[] { },
+            ["DesertFestival_Caroline"] = new string[] { },
+            ["DesertFestival_Gus"] = new string[] { },
+            ["DesertFestival_Elliott"] = new string[] { },
+            ["DesertFestival_Haley"] = new string[] { },
+            ["DesertFestival_Demetrius"] = new string[] { },
+            ["DesertFestival_Clint"] = new string[] { },
+            ["DesertFestival_Robin"] = new string[] { },
+            ["DesertFestival_Pam"] = new string[] { },
+            ["DesertFestival_Penny"] = new string[] { },
+            ["DesertFestival_Leo"] = new string[] { },
+            ["DesertFestival_Evelyn"] = new string[] { },
+            ["DesertFestival_George"] = new string[] { },
+            ["DesertFestival_Marnie"] = new string[] { },
+            ["DesertFestival_Shane"] = new string[] { },
+            ["DesertFestival_Jas"] = new string[] { },
+            ["DesertFestival_Jodi"] = new string[] { },
+            ["DesertFestival_Vincent"] = new string[] { },
+            ["DesertFestival_Kent"] = new string[] { },
+            ["DesertFestival_EggShop"] = new string[] { },
+            ["DesertTrade"] = new string[] { },
+            ["Dwarf"] = new string[] { },
+            ["Festival_DanceOfTheMoonlightJellies_Pierre"] = new string[] { },
+            ["Festival_EggFestival_Pierre"] = new string[] { },
+            ["Festival_FeastOfTheWinterStar_Pierre"] = new string[] { },
+            ["Festival_FestivalOfIce_TravelingMerchant"] = new string[] { },
+            ["Festival_FlowerDance_Pierre"] = new string[] { },
+            ["Festival_Luau_Pierre"] = new string[] { },
+            ["Festival_NightMarket_DecorationBoat"] = new string[] { },
+            ["Festival_NightMarket_MagicBoat_Day1"] = new string[] { },
+            ["Festival_NightMarket_MagicBoat_Day2"] = new string[] { },
+            ["Festival_NightMarket_MagicBoat_Day3"] = new string[] { },
+            ["Festival_SpiritsEve_Pierre"] = new string[] { },
+            ["Festival_StardewValleyFair_StarTokens"] = new string[] { },
+            ["FishShop"] = new string[] { },
+            ["Furniture Catalogue"] = new string[] { },
+            ["HatMouse"] = new string[] { },
+            ["Hospital"] = new string[] { },
+            ["IceCreamStand"] = new string[] { },
+            ["IslandTrade"] = new string[] { },
+            ["Joja"] = new string[] { },
+            ["QiGemShop"] = new string[] { },
+            ["ResortBar"] = new string[] { },
+            ["Saloon"] = new string[] { },
+            ["Sandy"] = new string[] { },
+            ["SeedShop"] = new string[] { },
+            ["Bookseller"] = new string[] { },
+            ["ShadowShop"] = new string[] { },
+            ["Traveler"] = new string[] { },
+            ["VolcanoShop"] = new string[] { },
+            ["Raccoon"] = new string[] { },
+            ["JojaFurnitureCatalogue"] = new string[] { },
+            ["WizardFurnitureCatalogue"] = new string[] { },
+            ["JunimoFurnitureCatalogue"] = new string[] { },
+            ["BooksellerTrade"] = new string[] { },
+            ["RetroFurnitureCatalogue"] = new string[] { },
+            ["TrashFurnitureCatalogue"] = new string[] { },
 
-            internal static void InitHistory()
+            ["Catalogue"] = new string[] { },
+            */
+        };
+
+        public static IEnumerable<string> GetShopsInLocation(string locationId)
+        {
+            if (!locationToShops.ContainsKey(locationId))
             {
-                stockChangedTracker.Fired += OnStockChanged;
+                return Enumerable.Empty<string>();
             }
 
-            private static void OnStockChanged(object sender, ShopStockChangedEventArgs e)
-            {
-                var key = (e.Location.Name, e.Player);
-                if (!previousStocks.ContainsKey(key))
-                {
-                    previousStocks.Add(key, new Dictionary<string, Dictionary<ISalable, int[]>>());
-                }
+            return locationToShops[locationId];
+        }
 
-                previousStocks[key][e.Shop.Name]
-                    = e.OldStock;
+        public static IEnumerable<string> GetLocationsOfShop(string shopId)
+        {
+            if (!shopToLocations.ContainsKey(shopId))
+            {
+                return Enumerable.Empty<string>();
             }
 
-            internal static Dictionary<ISalable, int[]> GetPreviousStock(string location, Farmer player, string shop)
-            {
-                if (!previousStocks.ContainsKey((location, player)))
-                {
-                    return null;
-                }
-
-                if (!previousStocks[(location, player)].ContainsKey(shop))
-                {
-                    return null;
-                }
-
-                return previousStocks[(location, player)][shop];
-            }
+            return shopToLocations[shopId];
         }
     }
 }
-*/
