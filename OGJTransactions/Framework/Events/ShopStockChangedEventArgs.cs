@@ -2,27 +2,26 @@
 using System.Collections.Generic;
 using System.Linq;
 using StardewValley;
-/*
-using static OGJTransactions.Framework.ShopUtils;
+using OGJTransactions.Framework.Trackers;
 
 namespace OGJTransactions.Framework.Events
 {
     public class ShopStockChangedEventArgs : EventArgs
     {
-        public readonly Shop Shop;
+        public readonly string ShopId;
         public readonly GameLocation Location;
         public readonly Farmer Player;
-        public readonly Dictionary<ISalable, int[]> OldStock;
-        public readonly Dictionary<ISalable, int[]> NewStock;
+        public readonly Dictionary<ISalable, ItemStockInformation> OldStock;
+        public readonly Dictionary<ISalable, ItemStockInformation> NewStock;
 
         public ShopStockChangedEventArgs(
-            Shop shop,
+            string shopId,
             GameLocation location,
             Farmer player,
-            Dictionary<ISalable, int[]> oldStock,
-            Dictionary<ISalable, int[]> newStock)
+            Dictionary<ISalable, ItemStockInformation> oldStock,
+            Dictionary<ISalable, ItemStockInformation> newStock)
         {
-            this.Shop = shop;
+            this.ShopId = shopId;
             this.Location = location;
             this.Player = player;
             this.OldStock = oldStock;
@@ -31,9 +30,9 @@ namespace OGJTransactions.Framework.Events
 
         public class Difference
         {
-            public List<(ISalable key, int[] value)> Added = new List<(ISalable key, int[] value)>();
-            public List<(ISalable key, int[] value)> Removed = new List<(ISalable key, int[] value)>();
-            public List<(ISalable key, int[] oldValue, int[] newValue)> Changed = new List<(ISalable, int[], int[])>();
+            public List<(ISalable key, ItemStockInformation value)> Added = new List<(ISalable key, ItemStockInformation value)>();
+            public List<(ISalable key, ItemStockInformation value)> Removed = new List<(ISalable key, ItemStockInformation value)>();
+            public List<(ISalable key, ItemStockInformation oldValue, ItemStockInformation newValue)> Changed = new List<(ISalable, ItemStockInformation, ItemStockInformation)>();
 
             internal Difference()
             {
@@ -42,24 +41,6 @@ namespace OGJTransactions.Framework.Events
 
         public Difference GetDifference()
         {
-            bool CompareValues(int[] a, int[] b)
-            {
-                if (a.Length != b.Length)
-                {
-                    return false;
-                }
-
-                for (var i = 0; i < a.Length; i++)
-                {
-                    if (a[i] != b[i])
-                    {
-                        return false;
-                    }
-                }
-
-                return true;
-            }
-
             var difference = new Difference();
             var oldStockNames = new Dictionary<string, ISalable>();
             var newStockNames = new Dictionary<string, ISalable>();
@@ -80,16 +61,15 @@ namespace OGJTransactions.Framework.Events
                 if (!oldStockNames.ContainsKey(key.Name))
                 {
                     difference.Added.Add((key, this.NewStock[key]));
-                } else if (!CompareValues(this.OldStock[oldStockNames[key.Name]], this.NewStock[key]))
+                } else if (!ShopStockChangedTracker.CompareValues(this.OldStock[oldStockNames[key.Name]], this.NewStock[key]))
                 {
                     difference.Changed.Add((key, this.OldStock[oldStockNames[key.Name]], this.NewStock[key]));
                 }
             }
-
+ 
             return difference;
         }
 
-        public string ToDebugString() => $"{this.Shop.Name} Stock Changed";
+        public string ToDebugString() => $"{this.ShopId} Stock Changed";
     }
 }
-*/

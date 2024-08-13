@@ -1,7 +1,2 @@
-/home/johnny/Desktop/Git/MonoDevelop/StardewMods/OGJTransactions/bin/Debug/OGJTransactions.dll
 /home/johnny/Desktop/Git/MonoDevelop/StardewMods/OGJTransactions/obj/Debug/OGJTransactions.csproj.AssemblyReference.cache
 /home/johnny/Desktop/Git/MonoDevelop/StardewMods/OGJTransactions/obj/Debug/OGJTransactions.csproj.CoreCompileInputs.cache
-/home/johnny/Desktop/Git/MonoDevelop/StardewMods/OGJTransactions/obj/Debug/OGJTransactions.dll
-/home/johnny/Desktop/Git/MonoDevelop/StardewMods/OGJTransactions/bin/Debug/Newtonsoft.Json.dll
-/home/johnny/Desktop/Git/MonoDevelop/StardewMods/OGJTransactions/bin/Debug/Newtonsoft.Json.xml
-/home/johnny/Desktop/Git/MonoDevelop/StardewMods/OGJTransactions/obj/Debug/OGJTransactions.csproj.CopyComplete

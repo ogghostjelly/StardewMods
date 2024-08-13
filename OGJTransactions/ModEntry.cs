@@ -104,7 +104,7 @@ namespace OGJTransactions
         
         public override void Entry(IModHelper helper)
         {
-            //ShopUtils.Initialize(Helper, Monitor);
+            ShopUtils.Initialize(Helper, Monitor);
             Debug.Initialize(Helper, Monitor);
             FarmerInitializer.Initialize(Helper);
             ConsoleCommands.Initialize(Helper, Monitor);

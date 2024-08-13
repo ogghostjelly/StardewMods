@@ -10,7 +10,7 @@ namespace OGJTransactions.Framework.Models
     /// <see cref="SDate"/> but includes timeOfDay and gameTimeInterval.
     /// Based on Stardew Valley's in-game time.
     /// </summary>
-    [JsonConverter(typeof(SDateTimeConverter))]
+    //[JsonConverter(typeof(SDateTimeConverter))]
     public class SDateTime : SDate
     {
         public const int MillisecondsPerInterval = 7000;

@@ -26,7 +26,7 @@ namespace OGJTransactions.Framework.Models
         public List<BuildingInfo> SoldBuildings = new List<BuildingInfo>();
         public List<QuestInfo> ClaimedQuests = new List<QuestInfo>();
         //public List<ShopStockChangeInfo> ShopPurchases = new List<ShopStockChangeInfo>();
-        //public List<ShopStockInfo> ShopStockInLocation = new List<ShopStockInfo>();
+        public Dictionary<SalableInfo, ItemStockInfo> ShopStockInLocation = new Dictionary<SalableInfo, ItemStockInfo>();
         public LocationInfo Location;
 
         public Transaction()
@@ -36,17 +36,17 @@ namespace OGJTransactions.Framework.Models
 
         public virtual void OnAdding(IModHelper helper, Farmer player)
         {
-            /*foreach (var shop in ShopUtils.GetShopsInLocation(player.currentLocation.Name))
+            foreach (var shopId in ShopUtils.GetShopsInLocation(player.currentLocation.Name))
             {
                 var previousStock = ShopUtils.History
-                    .GetPreviousStock(player.currentLocation.Name, player, shop.Name) ??
-                    shop.GetStock(player.currentLocation.Name, player);
+                    .GetPreviousStock(player.currentLocation.Name, player, shopId) ??
+                    ShopUtils.GetShopStock(shopId, player.currentLocation, player);
 
                 foreach (var kvp in previousStock)
                 {
-                    this.ShopStockInLocation.Add(new ShopStockInfo(shop, kvp.Key, kvp.Value));
+                    this.ShopStockInLocation.Add(new SalableInfo(kvp.Key), new ItemStockInfo(kvp.Value));
                 }
-            }*/
+            }
 
             this.Location = new LocationInfo(player.currentLocation);
         }

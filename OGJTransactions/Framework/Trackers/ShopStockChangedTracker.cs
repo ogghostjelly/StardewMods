@@ -7,10 +7,67 @@ using StardewValley;
 
 namespace OGJTransactions.Framework.Trackers
 {
-    /*public class ShopStockChangedTracker : Tracker<ShopStockChangedEventArgs>
+    public class ShopStockChangedTracker : Tracker<ShopStockChangedEventArgs>
     {
-        private Dictionary<(string location, Farmer player), Dictionary<string, Dictionary<ISalable, int[]>>> cachedStocks
-            = new Dictionary<(string location, Farmer player), Dictionary<string, Dictionary<ISalable, int[]>>>();
+        public static bool CompareValues(ItemStockInformation a, ItemStockInformation b)
+        {
+
+            if (a.Price != b.Price)
+            {
+                return false;
+            }
+            if (a.Stock != b.Stock)
+            {
+                return false;
+            }
+            if (a.TradeItem != b.TradeItem)
+            {
+                return false;
+            }
+            if (a.TradeItemCount != b.TradeItemCount)
+            {
+                return false;
+            }
+            if (a.LimitedStockMode != b.LimitedStockMode)
+            {
+                return false;
+            }
+            if (a.SyncedKey != b.SyncedKey)
+            {
+                return false;
+            }
+            if (a.ItemToSyncStack != b.ItemToSyncStack)
+            {
+                return false;
+            }
+            if (a.StackDrawType != b.StackDrawType)
+            {
+                return false;
+            }
+            /*if (a.ActionsOnPurchase != b.ActionsOnPurchase)
+            {
+                return false;
+            }*/
+
+            return true;
+        }
+
+        public static bool CompareStocks(Dictionary<ISalable, ItemStockInformation> a, Dictionary<ISalable, ItemStockInformation> b)
+        {
+            if (a == null) return b == null;
+            if (b == null) return a == null;
+
+            return a.Count == b.Count && a.Keys.All((k) =>
+            {
+                return b.Keys.Any((l) =>
+                {
+                    return l.Name == k.Name && CompareValues(a[k], b[l]);
+                });
+            });
+        }
+
+        private Dictionary<(string location, Farmer player), Dictionary<string, Dictionary<ISalable, ItemStockInformation>>> cachedStocks
+            = new Dictionary<(string location, Farmer player), Dictionary<string, Dictionary<ISalable, ItemStockInformation>>>();
 
         public ShopStockChangedTracker(IModHelper Helper, IMonitor Monitor) : base(Helper, Monitor)
         {
@@ -21,23 +78,6 @@ namespace OGJTransactions.Framework.Trackers
         private void GameLoop_ReturnedToTitle(object sender, ReturnedToTitleEventArgs e)
         {
             cachedStocks.Clear();
-        }
-
-        private static bool CompareStocks(Dictionary<ISalable, int[]> a, Dictionary<ISalable, int[]> b)
-        {
-            if (a == null) return b == null;
-            if (b == null) return a == null;
-
-            return a.Count == b.Count && a.Keys.All((k) =>
-            {
-                return b.Keys.Any((l) =>
-                {
-                    return l.Name == k.Name && (
-                        a[k][0] == b[l][0] &&
-                        a[k][1] == b[l][1]
-                    );
-                });
-            });
         }
 
         private void GameLoop_UpdateTicked(object sender, UpdateTickedEventArgs e)
@@ -54,27 +94,27 @@ namespace OGJTransactions.Framework.Trackers
 
                 if (!cachedStocks.ContainsKey(key))
                 {
-                    cachedStocks.Add(key, new Dictionary<string, Dictionary<ISalable, int[]>>());
+                    cachedStocks.Add(key, new Dictionary<string, Dictionary<ISalable, ItemStockInformation>>());
                 }
 
-                foreach (var shop in ShopUtils.GetShopsInLocation(location.Name))
+                foreach (var shopId in ShopUtils.GetShopsInLocation(location.Name))
                 {
-                    if (!cachedStocks[key].ContainsKey(shop.Name))
+                    if (!cachedStocks[key].ContainsKey(shopId))
                     {
-                        cachedStocks[key].Add(shop.Name, null);
+                        cachedStocks[key].Add(shopId, null);
                     }
 
-                    var currentStock = shop.GetStock(location.Name, player);
-                    var previousStock = cachedStocks[key][shop.Name];
+                    var currentStock = ShopUtils.GetShopStock(shopId, location, player);
+                    var previousStock = cachedStocks[key][shopId];
 
                     if (!CompareStocks(currentStock, previousStock))
                     {
-                        cachedStocks[key][shop.Name] = currentStock;
+                        cachedStocks[key][shopId] = currentStock;
 
                         if (previousStock != null)
                         {
                             OnFired(new ShopStockChangedEventArgs(
-                                shop: shop,
+                                shopId: shopId,
                                 location: location,
                                 player: player,
                                 oldStock: previousStock,
@@ -84,5 +124,5 @@ namespace OGJTransactions.Framework.Trackers
                 }
             }
         }
-    }*/
+    }
 }

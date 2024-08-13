@@ -19,6 +19,7 @@
     <WarningLevel>4</WarningLevel>
     <ConsolePause>false</ConsolePause>
     <LangVersion>7.3</LangVersion>
+    <SignAssembly>false</SignAssembly>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <Optimize>true</Optimize>
@@ -29,7 +30,6 @@
     <LangVersion>7.3</LangVersion>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="System" />
     <Reference Include="Newtonsoft.Json">
       <HintPath>..\packages\Newtonsoft.Json.13.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
@@ -70,7 +70,7 @@
     <Compile Include="Framework\Events\ShopStockChangedEventArgs.cs" />
     <Compile Include="Framework\Models\Info\ShopStockChangeInfo.cs" />
     <Compile Include="Framework\Models\Info\SalableInfo.cs" />
-    <Compile Include="Framework\Models\Info\ShopStockInfo.cs" />
+    <Compile Include="Framework\Models\Info\ItemStockInfo.cs" />
     <Compile Include="Framework\Trackers\FarmerInventoryChangedTracker.cs" />
     <Compile Include="Framework\Trackers\InventoryChangedTracker.cs" />
     <Compile Include="Framework\Trackers\MoneyChangedTracker.cs" />
