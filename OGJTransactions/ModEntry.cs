@@ -15,8 +15,11 @@ using OGJTransactions.Framework.Utils;
 /* 
  * see contributions to shipping bin
  * getting cat breaks it
- * backpack upgrade says sell and buy everything
  * accept mail tracker get money
+ *
+ * move event args from `Events` to the same file as the tracker
+ * split trackers up so they can be used for individual farmers
+ * manual regen instead of returning true from event callbacks
 */
 
 
@@ -111,6 +114,7 @@ namespace OGJTransactions
             new DaysUntilHouseUpgradeChangedTracker(Helper, Monitor).Fired += OnDaysUntilHouseUpgraded;
             new QuestClaimedTracker(Helper, Monitor).Fired += OnQuestClaimed;
             new ShopStockChangedTracker(Helper, Monitor).Fired += OnStockChanged;
+            new FarmerMaxItemsChangedTracker(Helper, Monitor).Fired += OnFarmerMaxItemsChanged;
 
             Helper.Events.GameLoop.UpdateTicked += GameLoop_UpdateTicked;
             Helper.Events.GameLoop.Saving += GameLoop_Saving;
@@ -170,6 +174,16 @@ namespace OGJTransactions
             genericData = null;
             genericOwner = null;
             data.Clear();
+        }
+
+        private void OnFarmerMaxItemsChanged(object sender, FarmerMaxItemsChangedEventArgs e)
+        {
+            OnFarmerEvent(e.Player, (value) =>
+            {
+                value.transaction.MaxItems = new MaxItemsInfo(e.OldMaxItems, e.NewMaxItems);
+
+                return true;
+            });
         }
 
         private void OnQuestClaimed(object sender, QuestClaimedEventArgs e)

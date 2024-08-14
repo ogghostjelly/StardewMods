@@ -27,6 +27,7 @@ namespace OGJTransactions.Framework.Models
         public List<ShopStockChangeInfo> ShopPurchases = new List<ShopStockChangeInfo>();
         public Dictionary<string, List<ShopStockInfo>> ShopStockInLocation = new Dictionary<string, List<ShopStockInfo>>();
         public LocationInfo Location;
+        public MaxItemsInfo MaxItems;
 
         public Transaction()
         {
@@ -82,7 +83,8 @@ namespace OGJTransactions.Framework.Models
                 !this.BoughtBuildings.Any() &&
                 !this.SoldBuildings.Any() &&
                 !this.ClaimedQuests.Any() &&
-                !this.ShopPurchases.Any())
+                !this.ShopPurchases.Any() &&
+                this.MaxItems == null)
             {
                 // If the amount of money the player lost
                 // is equivalent to the price of an item in the shop,
@@ -156,10 +158,17 @@ namespace OGJTransactions.Framework.Models
                 yield return $"Upgraded house from {value.OldLevel} to {value.NewLevel}";
             }
 
-            foreach (var value in this.InventoryInfo)
+            if (this.MaxItems == null)
             {
-                var change = value.NewStack - value.OldStack;
-                yield return $"{(change >= 0 ? "Bought" : "Sold")} {(value.Quality > 0 ? $"{value.GetQualityName()} " : "")}{value.Name} x{Math.Abs(change)}";
+                foreach (var value in this.InventoryInfo)
+                {
+                    var change = value.NewStack - value.OldStack;
+                    yield return $"{(change >= 0 ? "Bought" : "Sold")} {(value.Quality > 0 ? $"{value.GetQualityName()} " : "")}{value.Name} x{Math.Abs(change)}";
+                }
+            }
+            else
+            {
+                yield return $"Bought backpack upgrade from {this.MaxItems.OldMaxItems} slots to {this.MaxItems.NewMaxItems} slots";
             }
 
             foreach (var value in this.ShopPurchases)

@@ -55,10 +55,7 @@ namespace OGJTransactions.Framework
             const string OLD_DATA_KEY = "money-history-data";
             if (player.modData.ContainsKey(OLD_DATA_KEY))
             {
-                Monitor.Log($"Detected legacy data format, migrating to newer format!");
-                
-                Monitor.Log("OLD DATA");
-                Monitor.Log(player.modData[OLD_DATA_KEY]);
+                Monitor.Log($"Detected legacy data format, migrating to newer format!", LogLevel.Warn);
 
                 #pragma warning disable CS0612 // Type or member is obsolete
                 var legacyData = JsonConvert.DeserializeObject<List<LegacyTransaction>>(player.modData[OLD_DATA_KEY]);
@@ -72,9 +69,6 @@ namespace OGJTransactions.Framework
                 }
 
                 player.modData[DataKey] = JsonConvert.SerializeObject(data);
-                Monitor.Log("NEW DATA");
-                Monitor.Log(player.modData[DataKey]);
-
                 player.modData.Remove(OLD_DATA_KEY);
             }
 
