@@ -67,6 +67,7 @@ namespace OGJTransactions.Framework
             ["AdventureGuild"] = new List<string> { "AdventureShop", "AdventureGuildRecovery" },
             ["AnimalShop"] = new List<string> { "AnimalShop", "PetAdoption" },
             ["Blacksmith"] = new List<string> { "Blacksmith", "ClintUpgrade" },
+            ["Forest"] = new List<string> { "Traveler", "HatMouse" },
         };
 
         /*
@@ -120,7 +121,6 @@ namespace OGJTransactions.Framework
             ["Festival_StardewValleyFair_StarTokens"] = new string[] { },
             ["FishShop"] = new string[] { },
             ["Furniture Catalogue"] = new string[] { },
-            ["HatMouse"] = new string[] { },
             ["Hospital"] = new string[] { },
             ["IceCreamStand"] = new string[] { },
             ["IslandTrade"] = new string[] { },
@@ -131,7 +131,6 @@ namespace OGJTransactions.Framework
             ["Sandy"] = new string[] { },
             ["Bookseller"] = new string[] { },
             ["ShadowShop"] = new string[] { },
-            ["Traveler"] = new string[] { },
             ["VolcanoShop"] = new string[] { },
             ["Raccoon"] = new string[] { },
             ["JojaFurnitureCatalogue"] = new string[] { },

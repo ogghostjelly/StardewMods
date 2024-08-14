@@ -5,6 +5,6 @@
   "Description": "Tracks transactions made by stardew players.",
   "UniqueID": "OgGhostJelly.OGJTransactions",
   "EntryDll": "OGJTransactions.dll",
-  "MinimumApiVersion": "3.0.0",
+  "MinimumApiVersion": "4.0.0",
   "UpdateKeys": []
 }

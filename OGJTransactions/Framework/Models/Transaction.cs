@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using Newtonsoft.Json;
 using OGJTransactions.Framework.Models.Info;
 using StardewModdingAPI;
 using StardewValley;
@@ -25,8 +24,8 @@ namespace OGJTransactions.Framework.Models
         public List<BuildingInfo> BoughtBuildings = new List<BuildingInfo>();
         public List<BuildingInfo> SoldBuildings = new List<BuildingInfo>();
         public List<QuestInfo> ClaimedQuests = new List<QuestInfo>();
-        //public List<ShopStockChangeInfo> ShopPurchases = new List<ShopStockChangeInfo>();
-        public Dictionary<SalableInfo, ItemStockInfo> ShopStockInLocation = new Dictionary<SalableInfo, ItemStockInfo>();
+        public List<ShopStockChangeInfo> ShopPurchases = new List<ShopStockChangeInfo>();
+        public List<ShopStockInfo> ShopStockInLocation = new List<ShopStockInfo>();
         public LocationInfo Location;
 
         public Transaction()
@@ -44,7 +43,11 @@ namespace OGJTransactions.Framework.Models
 
                 foreach (var kvp in previousStock)
                 {
-                    this.ShopStockInLocation.Add(new SalableInfo(kvp.Key), new ItemStockInfo(kvp.Value));
+                    this.ShopStockInLocation.Add(new ShopStockInfo(
+                        shopId: shopId,
+                        salable: new SalableInfo(kvp.Key),
+                        item: new ItemStockInfo(kvp.Value)
+                    ));
                 }
             }
 
@@ -65,7 +68,7 @@ namespace OGJTransactions.Framework.Models
                 yield return $"Located in {this.Location.GetDisplayName()}";
             }
             
-            /*if (this.ShopStockInLocation.Any() &&
+            if (this.ShopStockInLocation.Any() &&
                 !this.UpgradedTools.Any() &&
                 !this.UpgradedHouses.Any() &&
                 !this.SoldFarmAnimals.Any() &&
@@ -88,6 +91,8 @@ namespace OGJTransactions.Framework.Models
                 // so we account for that.
 
                 int loss = (this.OldMoney - this.NewMoney);
+                // shop stock info is conglomeration of kvp.Key and kvp.Value
+                // but doesnt exist anymore because of update
                 ShopStockInfo found = null;
 
                 foreach (var info in this.ShopStockInLocation)
@@ -108,9 +113,9 @@ namespace OGJTransactions.Framework.Models
 
                 if (found != null)
                 {
-                    yield return $"Bought {found.DisplayName} x{loss / found.Price} from {found.ShopName}";
+                    yield return $"Bought {found.DisplayName} x{loss / found.Price} from {found.shopId}";
                 }
-            }*/
+            }
 
             // If the player is in the blacksmith and lost 25 coins
             // then they probably processed a geode
@@ -152,14 +157,14 @@ namespace OGJTransactions.Framework.Models
                 yield return $"{(change >= 0 ? "Bought" : "Sold")} {(value.Quality > 0 ? $"{value.GetQualityName()} " : "")}{value.Name} x{Math.Abs(change)}";
             }
 
-            /*foreach (var value in this.ShopPurchases)
+            foreach (var value in this.ShopPurchases)
             {
-                var change = value.NewStock - value.OldStock;
-                if (change < 0 && !(value.ShopName == "BlacksmithUpgrade" && this.UpgradedTools.Any()) )
+                var change = (value.NewItem != null ? value.NewItem.Stock : 0) - (value.OldItem != null ? value.OldItem.Stock : 0);
+                if (change < 0 && !(value.ShopId == "ClintUpgrade" && this.UpgradedTools.Any()) )
                 {
-                    yield return $"Bought {value.DisplayName} x{Math.Abs(change)} from {value.ShopName}";
+                    yield return $"Bought {value.DisplayName} x{Math.Abs(change)} from {value.ShopId}";
                 }
-            }*/
+            }
 
             foreach (var value in this.SoldShippingBinItems)
             {

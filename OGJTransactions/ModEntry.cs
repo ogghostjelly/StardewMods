@@ -108,7 +108,7 @@ namespace OGJTransactions
             Debug.Initialize(Helper, Monitor);
             FarmerInitializer.Initialize(Helper);
             ConsoleCommands.Initialize(Helper, Monitor);
-            TransactionUtils.Initialize(Helper, Monitor);
+            TransactionUtils.Initialize(ModManifest.UniqueID, Helper, Monitor);
 
             new MoneyChangedTracker(Helper, Monitor).Fired += OnMoneyChanged;
             new FarmerInventoryChangedTracker(Helper, Monitor).Fired += OnInventoryModified;
@@ -118,7 +118,7 @@ namespace OGJTransactions
             new ToolBeingUpgradedChangedTracker(Helper, Monitor).Fired += OnToolBeingUpgradedChanged;
             new DaysUntilHouseUpgradeChangedTracker(Helper, Monitor).Fired += OnDaysUntilHouseUpgraded;
             new QuestClaimedTracker(Helper, Monitor).Fired += OnQuestClaimed;
-            //ShopUtils.stockChangedTracker.Fired += OnStockChanged;
+            new ShopStockChangedTracker(Helper, Monitor).Fired += OnStockChanged;
 
             Helper.Events.GameLoop.UpdateTicked += GameLoop_UpdateTicked;
             Helper.Events.GameLoop.Saving += GameLoop_Saving;
@@ -191,7 +191,7 @@ namespace OGJTransactions
             });
         }
 
-        /*private void OnStockChanged(object sender, ShopStockChangedEventArgs e)
+        private void OnStockChanged(object sender, ShopStockChangedEventArgs e)
         {
             OnGenericEvent((value) =>
             {
@@ -199,26 +199,27 @@ namespace OGJTransactions
 
                 foreach (var (key, val) in difference.Added)
                 {
+                
                     value.transaction.ShopPurchases.Add(new ShopStockChangeInfo(
-                        shop: e.Shop,
+                        shopId: e.ShopId,
                         salable: key,
-                        oldValue: new int[] { 0, 0 },
+                        oldValue: null,
                         newValue: val));
                 }
 
                 foreach (var (key, val) in difference.Removed)
                 {
                     value.transaction.ShopPurchases.Add(new ShopStockChangeInfo(
-                        shop: e.Shop,
+                        shopId: e.ShopId,
                         salable: key,
                         oldValue: val,
-                        newValue: new int[] { 0, 0 }));
+                        newValue: null));
                 }
 
                 foreach (var (key, oldValue, newValue) in difference.Changed)
                 {
                     value.transaction.ShopPurchases.Add(new ShopStockChangeInfo(
-                        shop: e.Shop,
+                        shopId: e.ShopId,
                         salable: key,
                         oldValue: oldValue,
                         newValue: newValue));
@@ -226,7 +227,7 @@ namespace OGJTransactions
 
                 return false;
             });
-        }*/
+        }
 
         private void OnDaysUntilHouseUpgraded(object sender, DaysUntilHouseUpgradeChangedEventArgs e)
         {

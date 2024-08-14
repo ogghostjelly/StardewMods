@@ -16,6 +16,10 @@ namespace OGJTransactions.Framework.Models.Info
         public StackDrawType? StackDrawType;
         public List<string> ActionsOnPurchase;
 
+        public ItemStockInfo()
+        {
+        }
+
         public ItemStockInfo(ItemStockInformation stock)
         {
             this.Price = stock.Price;
@@ -24,7 +28,7 @@ namespace OGJTransactions.Framework.Models.Info
             this.TradeItemCount = stock.TradeItemCount;
             this.LimitedStockMode = stock.LimitedStockMode;
             this.SyncedKey = stock.SyncedKey;
-            this.ItemToSyncStack = new SalableInfo(stock.ItemToSyncStack);
+            this.ItemToSyncStack = stock.ItemToSyncStack != null ? new SalableInfo(stock.ItemToSyncStack) : null;
             this.StackDrawType = stock.StackDrawType;
             this.ActionsOnPurchase = stock.ActionsOnPurchase;
         }
