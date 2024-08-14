@@ -4,7 +4,6 @@ using OGJTransactions.Framework;
 using System;
 using System.Collections.Generic;
 using OGJTransactions.Framework.Models;
-using OGJTransactions.Framework.Events;
 using StardewModdingAPI.Events;
 using StardewValley;
 using System.Linq;
@@ -14,12 +13,9 @@ using OGJTransactions.Framework.Utils;
 
 /* 
  * see contributions to shipping bin
- * getting cat breaks it
  * accept mail tracker get money
  *
- * move event args from `Events` to the same file as the tracker
  * split trackers up so they can be used for individual farmers
- * manual regen instead of returning true from event callbacks
 */
 
 
@@ -182,7 +178,7 @@ namespace OGJTransactions
             {
                 value.transaction.MaxItems = new MaxItemsInfo(e.OldMaxItems, e.NewMaxItems);
 
-                return true;
+                value.Regen();
             });
         }
 
@@ -193,7 +189,7 @@ namespace OGJTransactions
                 value.transaction.ClaimedQuests
                     .Add(new QuestInfo(e.Quest));
 
-                return true;
+                value.Regen();
             });
         }
 
@@ -230,8 +226,6 @@ namespace OGJTransactions
                         oldValue: oldValue,
                         newValue: newValue));
                 }
-
-                return false;
             });
         }
 
@@ -242,7 +236,7 @@ namespace OGJTransactions
                 value.transaction.UpgradedHouses
                     .Add(new HouseUpgradeInfo(e.OldValue, e.NewValue));
 
-                return true;
+                value.Regen();
             });
         }
 
@@ -261,7 +255,7 @@ namespace OGJTransactions
                         .Add(new FarmAnimalInfo(e.Animal));
                 }
 
-                return true;
+                value.Regen();
             });
         }
 
@@ -275,7 +269,7 @@ namespace OGJTransactions
                 value.transaction.SoldBuildings.AddRange(
                     e.Removed.Select((v) => new BuildingInfo(v)));
 
-                return true;
+                value.Regen();
             });
         }
 
@@ -297,13 +291,13 @@ namespace OGJTransactions
                         value.transaction.InventoryInfo.Add(new InventoryItemInfo(e.NewItem, 0, e.NewStack));
                 }
 
-                return true;
+                value.Regen();
             });
         }
 
         private void OnMoneyChanged(object sender, MoneyChangedEventArgs e)
         {
-            bool action(DecayingData value)
+            void action(DecayingData value)
             {
                 if (value.transaction.NewMoney - value.transaction.OldMoney != 0)
                 {
@@ -316,7 +310,7 @@ namespace OGJTransactions
                     value.transaction.NewMoney = e.NewMoney;
                 }
 
-                return true;
+                value.Regen();
             }
 
             if (e.Player != null)
@@ -331,12 +325,12 @@ namespace OGJTransactions
 
         private void OnShippingBinItemChanged(object sender, ShippingBinItemChangedEventArgs e)
         {
-            bool action(DecayingData value)
+            void action(DecayingData value)
             {
                 value.transaction.SoldShippingBinItems
                     .Add(new ShippingBinItemInfo(e.Item));
 
-                return true;
+                value.Regen();
             }
 
             if (e.Player != null)
@@ -356,11 +350,11 @@ namespace OGJTransactions
                 value.transaction.UpgradedTools
                     .Add(new ToolUpgradeInfo(e.NewTool));
 
-                return true;
+                value.Regen();
             });
         }
 
-        private void OnFarmerEvent(Farmer player, Func<DecayingData, bool> action)
+        private void OnFarmerEvent(Farmer player, Action<DecayingData> action)
         {
             if (!TrackerUtils.ShouldTrack(Helper, player))
                 return;
@@ -383,25 +377,23 @@ namespace OGJTransactions
                 }
             }
 
-            if (action(data[player]))
-            {
-                data[player].Regen();
-            }
+            action(data[player]);
 
         }
 
-        private void OnGenericEvent(Func<DecayingData, bool> action)
+        private void OnGenericEvent(Action<DecayingData> action)
         {
             if (genericData == null)
-                genericData = CreateDecayingData();
-
-            if (action(genericData))
             {
-                genericData.Regen();
+                genericData = CreateDecayingData();
             }
+
+            action(genericData);
         }
 
         private DecayingData CreateDecayingData()
-            => new DecayingData(Helper, 6, 6, new Transaction());
+        {
+            return new DecayingData(Helper, 6, 6, new Transaction());
+        }
     }
 }

@@ -5,7 +5,6 @@ using StardewValley.Internal;
 using StardewValley.GameData.Shops;
 using StardewModdingAPI;
 using OGJTransactions.Framework.Trackers;
-using OGJTransactions.Framework.Events;
 using System;
 
 namespace OGJTransactions.Framework

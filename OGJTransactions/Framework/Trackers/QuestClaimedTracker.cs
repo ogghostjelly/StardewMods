@@ -1,7 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using Netcode;
-using OGJTransactions.Framework.Events;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
@@ -11,6 +9,22 @@ using OGJTransactions.Framework.Utils;
 
 namespace OGJTransactions.Framework.Trackers
 {
+    public class QuestClaimedEventArgs : EventArgs
+    {
+        public readonly Farmer Player;
+        public readonly IQuest Quest;
+        public readonly bool IsSpecialOrder;
+
+        public QuestClaimedEventArgs(Farmer player, IQuest quest, bool isSpecialOrder)
+        {
+            this.Player = player;
+            this.Quest = quest;
+            this.IsSpecialOrder = isSpecialOrder;
+        }
+
+        public string ToDebugString() => $"{(this.IsSpecialOrder ? "Special Order" : "Quest")} Claimed | {this.Player.Name} | {this.Quest.GetName()}";
+    }
+
     public class QuestClaimedTracker : Tracker<QuestClaimedEventArgs>
     {
         private HashSet<IQuest> connections = new HashSet<IQuest>();
