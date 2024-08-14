@@ -11,11 +11,10 @@ using OGJTransactions.Framework.Models.Info;
 using OGJTransactions.Framework.Utils;
 
 
-/* 
+/* TODO
  * see contributions to shipping bin
- * accept mail tracker get money
  *
- * split trackers up so they can be used for individual farmers
+ * tidy up shop tracker
 */
 
 
@@ -111,6 +110,7 @@ namespace OGJTransactions
             new QuestClaimedTracker(Helper, Monitor).Fired += OnQuestClaimed;
             new ShopStockChangedTracker(Helper, Monitor).Fired += OnStockChanged;
             new FarmerMaxItemsChangedTracker(Helper, Monitor).Fired += OnFarmerMaxItemsChanged;
+            new MailReceivedTracker(Helper, Monitor).Fired += OnMailReceived;
 
             Helper.Events.GameLoop.UpdateTicked += GameLoop_UpdateTicked;
             Helper.Events.GameLoop.Saving += GameLoop_Saving;
@@ -170,6 +170,16 @@ namespace OGJTransactions
             genericData = null;
             genericOwner = null;
             data.Clear();
+        }
+
+        private void OnMailReceived(object sender, MailReceivedEventArgs e)
+        {
+            OnFarmerEvent(e.Player, (value) =>
+            {
+                value.transaction.MailReceived.Add(e.Mail);
+
+                value.Regen();
+            });
         }
 
         private void OnFarmerMaxItemsChanged(object sender, FarmerMaxItemsChangedEventArgs e)

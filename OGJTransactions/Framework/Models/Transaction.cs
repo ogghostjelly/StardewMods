@@ -28,6 +28,7 @@ namespace OGJTransactions.Framework.Models
         public Dictionary<string, List<ShopStockInfo>> ShopStockInLocation = new Dictionary<string, List<ShopStockInfo>>();
         public LocationInfo Location;
         public MaxItemsInfo MaxItems;
+        public List<string> MailReceived = new List<string>();
 
         public Transaction()
         {
@@ -84,6 +85,7 @@ namespace OGJTransactions.Framework.Models
                 !this.SoldBuildings.Any() &&
                 !this.ClaimedQuests.Any() &&
                 !this.ShopPurchases.Any() &&
+                !this.MailReceived.Any() &&
                 this.MaxItems == null)
             {
                 // If the amount of money the player lost
@@ -158,6 +160,8 @@ namespace OGJTransactions.Framework.Models
                 yield return $"Upgraded house from {value.OldLevel} to {value.NewLevel}";
             }
 
+            // If the backpack got upgraded
+            // ignore any inventory change info
             if (this.MaxItems == null)
             {
                 foreach (var value in this.InventoryInfo)
@@ -199,7 +203,11 @@ namespace OGJTransactions.Framework.Models
             {
                 yield return $"Sold animal {value.DisplayType} named \"{value.Name}\"";
             }
-        }
 
+            foreach (var value in this.MailReceived)
+            {
+                yield return $"Received mail `{value}`";
+            }
+        }
     }
 }
