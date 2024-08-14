@@ -77,7 +77,7 @@ namespace OGJTransactions.Framework
                 return true;
 
             IMultiplayerPeer peer = helper.Multiplayer.GetConnectedPlayer(farmer.UniqueMultiplayerID);
-            return peer.HasSmapi && (peer.GetMod(helper.ModContent.ModID) != null);
+            return peer != null && peer.HasSmapi && (peer.GetMod(helper.ModContent.ModID) != null);
         }
     }
 }

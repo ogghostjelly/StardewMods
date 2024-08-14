@@ -44,10 +44,6 @@ namespace OGJTransactions.Framework.Trackers
             {
                 return false;
             }
-            /*if (a.ActionsOnPurchase != b.ActionsOnPurchase)
-            {
-                return false;
-            }*/
 
             return true;
         }

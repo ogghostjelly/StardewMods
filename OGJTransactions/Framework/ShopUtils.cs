@@ -71,6 +71,8 @@ namespace OGJTransactions.Framework
         };
 
         /*
+        TODO finish setting all the locations
+        
         private static readonly Dictionary<string, string[]> shopToLocations = new Dictionary<string, string[]>()
         {
             ["BoxOffice"] = new string[] { },

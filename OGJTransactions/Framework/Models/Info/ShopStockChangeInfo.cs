@@ -1,11 +1,12 @@
-﻿using StardewValley;
+﻿using Newtonsoft.Json;
+using StardewValley;
 
 namespace OGJTransactions.Framework.Models.Info
 {
+    [JsonObject(ItemNullValueHandling = NullValueHandling.Ignore)]
     public class ShopStockChangeInfo : SalableInfo
     {
         public string ShopId;
-
         public ItemStockInfo OldItem;
         public ItemStockInfo NewItem;
 

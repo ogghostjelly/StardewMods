@@ -4,7 +4,6 @@ namespace OGJTransactions.Framework.Models.Info
 {
     public class ShopStockInfo
     {
-        public string shopId;
         public SalableInfo salable;
         public ItemStockInfo item;
 
@@ -15,9 +14,8 @@ namespace OGJTransactions.Framework.Models.Info
         [JsonIgnore]
         public string DisplayName => this.salable.DisplayName;
 
-        public ShopStockInfo(string shopId, SalableInfo salable, ItemStockInfo item)
+        public ShopStockInfo(SalableInfo salable, ItemStockInfo item)
         {
-            this.shopId = shopId;
             this.salable = salable;
             this.item = item;
         }

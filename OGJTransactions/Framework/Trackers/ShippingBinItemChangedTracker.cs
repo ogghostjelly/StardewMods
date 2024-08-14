@@ -30,7 +30,7 @@ namespace OGJTransactions.Framework.Trackers
 
                 if (e.OldItem == null && e.NewItem != null)
                 {
-                    OnFired(null, e.OldItem, true);
+                    OnFired(null, e.NewItem, true);
                 }
 
                 if (e.OldItem != null && e.NewItem == null)
@@ -51,7 +51,7 @@ namespace OGJTransactions.Framework.Trackers
 
                 if (e.OldItem == null && e.NewItem != null)
                 {
-                    OnFired(farmer, e.OldItem, true);
+                    OnFired(farmer, e.NewItem, true);
                 }
 
                 if (e.OldItem != null && e.NewItem == null)

@@ -25,7 +25,7 @@ namespace OGJTransactions.Framework.Models
         public List<BuildingInfo> SoldBuildings = new List<BuildingInfo>();
         public List<QuestInfo> ClaimedQuests = new List<QuestInfo>();
         public List<ShopStockChangeInfo> ShopPurchases = new List<ShopStockChangeInfo>();
-        public List<ShopStockInfo> ShopStockInLocation = new List<ShopStockInfo>();
+        public Dictionary<string, List<ShopStockInfo>> ShopStockInLocation = new Dictionary<string, List<ShopStockInfo>>();
         public LocationInfo Location;
 
         public Transaction()
@@ -41,10 +41,14 @@ namespace OGJTransactions.Framework.Models
                     .GetPreviousStock(player.currentLocation.Name, player, shopId) ??
                     ShopUtils.GetShopStock(shopId, player.currentLocation, player);
 
+                if (!this.ShopStockInLocation.ContainsKey(shopId))
+                {
+                    this.ShopStockInLocation.Add(shopId, new List<ShopStockInfo>());
+                }
+
                 foreach (var kvp in previousStock)
                 {
-                    this.ShopStockInLocation.Add(new ShopStockInfo(
-                        shopId: shopId,
+                    this.ShopStockInLocation[shopId].Add(new ShopStockInfo(
                         salable: new SalableInfo(kvp.Key),
                         item: new ItemStockInfo(kvp.Value)
                     ));
@@ -90,30 +94,31 @@ namespace OGJTransactions.Framework.Models
                 // the player can also buy items in bulk (5 at a time)
                 // so we account for that.
 
-                int loss = (this.OldMoney - this.NewMoney);
-                // shop stock info is conglomeration of kvp.Key and kvp.Value
-                // but doesnt exist anymore because of update
-                ShopStockInfo found = null;
+                int loss = this.OldMoney - this.NewMoney;
+                (string shopId, ShopStockInfo item)? found = null;
 
-                foreach (var info in this.ShopStockInLocation)
+                foreach (var kvp in this.ShopStockInLocation)
                 {
-                    if (loss == info.Price || loss == info.Price * Math.Min(5, info.Stock))
+                    foreach (var info in kvp.Value)
                     {
-                        if (found == null)
+                        if (loss == info.Price || loss == info.Price * Math.Min(5, info.Stock))
                         {
-                            found = info;
-                        }
-                        else
-                        {
-                            found = null;
-                            break;
+                            if (found == null)
+                            {
+                                found = (kvp.Key, info);
+                            }
+                            else
+                            {
+                                found = null;
+                                break;
+                            }
                         }
                     }
                 }
 
-                if (found != null)
+                if (found.HasValue)
                 {
-                    yield return $"Bought {found.DisplayName} x{loss / found.Price} from {found.shopId}";
+                    yield return $"Bought {found.Value.item.DisplayName} x{loss / found.Value.item.Price} from {found.Value.shopId}";
                 }
             }
 

@@ -1,9 +1,11 @@
 ﻿using System.Collections.Generic;
+using Newtonsoft.Json;
 using StardewValley;
 using StardewValley.GameData.Shops;
 
 namespace OGJTransactions.Framework.Models.Info
 {
+    [JsonObject(ItemNullValueHandling = NullValueHandling.Ignore)]
     public class ItemStockInfo
     {
         public int Price;

@@ -1,5 +1,7 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using Newtonsoft.Json;
+using OGJTransactions.Framework.LegacyModels;
 using OGJTransactions.Framework.Models;
 using StardewModdingAPI;
 using StardewValley;
@@ -54,7 +56,25 @@ namespace OGJTransactions.Framework
             if (player.modData.ContainsKey(OLD_DATA_KEY))
             {
                 Monitor.Log($"Detected legacy data format, migrating to newer format!");
-                player.modData[DataKey] = player.modData[OLD_DATA_KEY];
+                
+                Monitor.Log("OLD DATA");
+                Monitor.Log(player.modData[OLD_DATA_KEY]);
+
+                #pragma warning disable CS0612 // Type or member is obsolete
+                var legacyData = JsonConvert.DeserializeObject<List<LegacyTransaction>>(player.modData[OLD_DATA_KEY]);
+                #pragma warning restore CS0612 // Type or member is obsolete
+
+                var data = new List<Transaction>();
+
+                foreach (var legacyTransaction in legacyData)
+                {
+                    data.Add(legacyTransaction.Migrate());
+                }
+
+                player.modData[DataKey] = JsonConvert.SerializeObject(data);
+                Monitor.Log("NEW DATA");
+                Monitor.Log(player.modData[DataKey]);
+
                 player.modData.Remove(OLD_DATA_KEY);
             }
 
