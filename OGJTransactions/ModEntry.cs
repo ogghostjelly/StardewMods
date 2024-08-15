@@ -17,7 +17,7 @@ TODO finish the shop location translation table
 TODO playtest
 TODO track -> store -> extrapolate (refactor)
 TODO detect receiver when sending money
-TODO doesn't track offline players: offline players can have their money changed from sending ugh
+TODO sending money errors because of some issue with farmer events firing at once i think
 */
 
 
