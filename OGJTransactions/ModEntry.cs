@@ -11,10 +11,11 @@ using OGJTransactions.Framework.Models.Info;
 using OGJTransactions.Framework.Utils;
 
 
-/* TODO
- * see contributions to shipping bin
- *
- * tidy up shop tracker
+/*
+TODO finish the shop location translation table
+TODO playtest
+TODO joja membership tracker
+TODO track -> store -> extrapolate
 */
 
 
@@ -110,7 +111,7 @@ namespace OGJTransactions
             new QuestClaimedTracker(Helper, Monitor).Fired += OnQuestClaimed;
             new ShopStockChangedTracker(Helper, Monitor).Fired += OnStockChanged;
             new FarmerMaxItemsChangedTracker(Helper, Monitor).Fired += OnFarmerMaxItemsChanged;
-            new MailReceivedTracker(Helper, Monitor).Fired += OnMailReceived;
+            new MailSeenTracker(Helper, Monitor).Fired += OnMailSeen;
 
             Helper.Events.GameLoop.UpdateTicked += GameLoop_UpdateTicked;
             Helper.Events.GameLoop.Saving += GameLoop_Saving;
@@ -172,11 +173,11 @@ namespace OGJTransactions
             data.Clear();
         }
 
-        private void OnMailReceived(object sender, MailReceivedEventArgs e)
+        private void OnMailSeen(object sender, MailSeenEventArgs e)
         {
             OnFarmerEvent(e.Player, (value) =>
             {
-                value.transaction.MailReceived.Add(e.Mail);
+                value.transaction.MailSeen.Add(e.Mail);
 
                 value.Regen();
             });

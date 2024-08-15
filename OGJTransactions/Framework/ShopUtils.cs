@@ -60,13 +60,49 @@ namespace OGJTransactions.Framework
             }
         }
 
-        private static readonly Dictionary<string, List<string>> locationToShops = new Dictionary<string, List<string>>()
+        private static readonly Dictionary<string, Func<Farmer, List<string>>> locationToShops = new Dictionary<string, Func<Farmer, List<string>>>()
         {
-            ["SeedShop"] = new List<string> { "SeedShop" },
-            ["AdventureGuild"] = new List<string> { "AdventureShop", "AdventureGuildRecovery" },
-            ["AnimalShop"] = new List<string> { "AnimalShop", "PetAdoption" },
-            ["Blacksmith"] = new List<string> { "Blacksmith", "ClintUpgrade" },
-            ["Forest"] = new List<string> { "Traveler", "HatMouse" },
+            ["SeedShop"] = (player) => new List<string> { "SeedShop" },
+            ["AdventureGuild"] = (player) => new List<string> { "AdventureShop", "AdventureGuildRecovery" },
+            ["AnimalShop"] = (player) => new List<string> { "AnimalShop", "PetAdoption" },
+            ["Blacksmith"] = (player) => new List<string> { "Blacksmith", "ClintUpgrade" },
+            ["Forest"] = (player) => new List<string> { "Traveler", "HatMouse" },
+            ["FishShop"] = (player) => new List<string> { "FishShop" },
+            ["Hospital"] = (player) => new List<string> { "Hospital" },
+            ["Mine"] = (player) => player.canUnderstandDwarves ? new List<string> { "Dwarf" } : new List<string>(),
+            ["Sewer"] = (player) => new List<string> { "ShadowShop" },
+            ["Desert"] = (player) => new List<string> { "DesertTrade" },
+            /*["DesertFestival"] = (player) => new List<string>
+            {
+                "DesertFestival_Abigail",
+                "DesertFestival_Maru",
+                "DesertFestival_Emily",
+                "DesertFestival_Leah",
+                "DesertFestival_Harvey",
+                "DesertFestival_Pierre",
+                "DesertFestival_Sam",
+                "DesertFestival_Sebastian",
+                "DesertFestival_Alex",
+                "DesertFestival_Caroline",
+                "DesertFestival_Gus",
+                "DesertFestival_Elliott",
+                "DesertFestival_Haley",
+                "DesertFestival_Demetrius",
+                "DesertFestival_Clint",
+                "DesertFestival_Robin",
+                "DesertFestival_Pam",
+                "DesertFestival_Penny",
+                "DesertFestival_Leo",
+                "DesertFestival_Evelyn",
+                "DesertFestival_George",
+                "DesertFestival_Marnie",
+                "DesertFestival_Shane",
+                "DesertFestival_Jas",
+                "DesertFestival_Jodi",
+                "DesertFestival_Vincent",
+                "DesertFestival_Kent",
+                "DesertFestival_EggShop",
+            },*/
         };
 
         /*
@@ -78,36 +114,6 @@ namespace OGJTransactions.Framework
             ["Carpenter"] = new string[] { },
             ["Casino"] = new string[] { },
             ["Concessions"] = new string[] { },
-            ["DesertFestival_Abigail"] = new string[] { },
-            ["DesertFestival_Maru"] = new string[] { },
-            ["DesertFestival_Emily"] = new string[] { },
-            ["DesertFestival_Leah"] = new string[] { },
-            ["DesertFestival_Harvey"] = new string[] { },
-            ["DesertFestival_Pierre"] = new string[] { },
-            ["DesertFestival_Sam"] = new string[] { },
-            ["DesertFestival_Sebastian"] = new string[] { },
-            ["DesertFestival_Alex"] = new string[] { },
-            ["DesertFestival_Caroline"] = new string[] { },
-            ["DesertFestival_Gus"] = new string[] { },
-            ["DesertFestival_Elliott"] = new string[] { },
-            ["DesertFestival_Haley"] = new string[] { },
-            ["DesertFestival_Demetrius"] = new string[] { },
-            ["DesertFestival_Clint"] = new string[] { },
-            ["DesertFestival_Robin"] = new string[] { },
-            ["DesertFestival_Pam"] = new string[] { },
-            ["DesertFestival_Penny"] = new string[] { },
-            ["DesertFestival_Leo"] = new string[] { },
-            ["DesertFestival_Evelyn"] = new string[] { },
-            ["DesertFestival_George"] = new string[] { },
-            ["DesertFestival_Marnie"] = new string[] { },
-            ["DesertFestival_Shane"] = new string[] { },
-            ["DesertFestival_Jas"] = new string[] { },
-            ["DesertFestival_Jodi"] = new string[] { },
-            ["DesertFestival_Vincent"] = new string[] { },
-            ["DesertFestival_Kent"] = new string[] { },
-            ["DesertFestival_EggShop"] = new string[] { },
-            ["DesertTrade"] = new string[] { },
-            ["Dwarf"] = new string[] { },
             ["Festival_DanceOfTheMoonlightJellies_Pierre"] = new string[] { },
             ["Festival_EggFestival_Pierre"] = new string[] { },
             ["Festival_FeastOfTheWinterStar_Pierre"] = new string[] { },
@@ -120,9 +126,7 @@ namespace OGJTransactions.Framework
             ["Festival_NightMarket_MagicBoat_Day3"] = new string[] { },
             ["Festival_SpiritsEve_Pierre"] = new string[] { },
             ["Festival_StardewValleyFair_StarTokens"] = new string[] { },
-            ["FishShop"] = new string[] { },
             ["Furniture Catalogue"] = new string[] { },
-            ["Hospital"] = new string[] { },
             ["IceCreamStand"] = new string[] { },
             ["IslandTrade"] = new string[] { },
             ["Joja"] = new string[] { },
@@ -131,7 +135,6 @@ namespace OGJTransactions.Framework
             ["Saloon"] = new string[] { },
             ["Sandy"] = new string[] { },
             ["Bookseller"] = new string[] { },
-            ["ShadowShop"] = new string[] { },
             ["VolcanoShop"] = new string[] { },
             ["Raccoon"] = new string[] { },
             ["JojaFurnitureCatalogue"] = new string[] { },
@@ -145,14 +148,14 @@ namespace OGJTransactions.Framework
     };
             */
         
-        public static IEnumerable<string> GetShopsInLocation(string locationId)
+        public static IEnumerable<string> GetShopsInLocation(Farmer player, string locationId)
         {
             if (!locationToShops.ContainsKey(locationId))
             {
                 return Enumerable.Empty<string>();
             }
 
-            return locationToShops[locationId];
+            return locationToShops[locationId](player);
         }
 
         /// <summary>Modified decompile of <see cref="ShopBuilder.GetShopStock(string)"/>. Get the inventory to sell for a shop menu.</summary>

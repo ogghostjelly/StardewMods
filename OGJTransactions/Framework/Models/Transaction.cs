@@ -28,7 +28,7 @@ namespace OGJTransactions.Framework.Models
         public Dictionary<string, List<ShopStockInfo>> ShopStockInLocation = new Dictionary<string, List<ShopStockInfo>>();
         public LocationInfo Location;
         public MaxItemsInfo MaxItems;
-        public List<string> MailReceived = new List<string>();
+        public List<string> MailSeen = new List<string>();
 
         public Transaction()
         {
@@ -37,7 +37,7 @@ namespace OGJTransactions.Framework.Models
 
         public virtual void OnAdding(IModHelper helper, Farmer player)
         {
-            foreach (var shopId in ShopUtils.GetShopsInLocation(player.currentLocation.Name))
+            foreach (var shopId in ShopUtils.GetShopsInLocation(player, player.currentLocation.Name))
             {
                 var previousStock = ShopUtils.History
                     .GetPreviousStock(player.currentLocation.Name, player, shopId) ??
@@ -85,7 +85,7 @@ namespace OGJTransactions.Framework.Models
                 !this.SoldBuildings.Any() &&
                 !this.ClaimedQuests.Any() &&
                 !this.ShopPurchases.Any() &&
-                !this.MailReceived.Any() &&
+                !this.MailSeen.Any() &&
                 this.MaxItems == null)
             {
                 // If the amount of money the player lost
@@ -204,7 +204,7 @@ namespace OGJTransactions.Framework.Models
                 yield return $"Sold animal {value.DisplayType} named \"{value.Name}\"";
             }
 
-            foreach (var value in this.MailReceived)
+            foreach (var value in this.MailSeen)
             {
                 yield return $"Received mail `{value}`";
             }

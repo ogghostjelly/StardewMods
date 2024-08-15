@@ -74,6 +74,10 @@ namespace OGJTransactions.Framework.Trackers
         public string ToDebugString() => $"{this.ShopId} Stock Changed";
     }
 
+    /// <summary>
+    /// Detects changes in a shops stock.
+    /// Only detects changes in shops that are in the same location as the current online farmers.
+    /// </summary>
     public class ShopStockChangedTracker : Tracker<ShopStockChangedEventArgs>
     {
         public static bool CompareValues(ItemStockInformation a, ItemStockInformation b)
@@ -160,7 +164,7 @@ namespace OGJTransactions.Framework.Trackers
                     cachedStocks.Add(key, new Dictionary<string, Dictionary<ISalable, ItemStockInformation>>());
                 }
 
-                foreach (var shopId in ShopUtils.GetShopsInLocation(location.Name))
+                foreach (var shopId in ShopUtils.GetShopsInLocation(player, location.Name))
                 {
                     if (!cachedStocks[key].ContainsKey(shopId))
                     {
