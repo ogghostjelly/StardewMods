@@ -5,7 +5,7 @@ using System;
 
 namespace OGJTransactions.Framework.Trackers
 {
-    public class DaysUntilHouseUpgradeChangedEventArgs : EventArgs
+    public class DaysUntilHouseUpgradeChangedEventArgs : TrackerEventArgs
     {
         public readonly Farmer Player;
         public readonly int OldValue;
@@ -18,7 +18,7 @@ namespace OGJTransactions.Framework.Trackers
             this.NewValue = newValue;
         }
 
-        public string ToDebugString() => $"Days Until House Upgraded Changed | {this.OldValue} -> {this.NewValue}";
+        public override string ToDebugString() => $"Days until house upgraded changed from `{this.OldValue}` to `{this.NewValue}`";
     }
 
     public class DaysUntilHouseUpgradeChangedTracker : Tracker<DaysUntilHouseUpgradeChangedEventArgs>

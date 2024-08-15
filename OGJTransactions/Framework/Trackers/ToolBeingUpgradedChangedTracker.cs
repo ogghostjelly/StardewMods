@@ -5,7 +5,7 @@ using System;
 
 namespace OGJTransactions.Framework.Trackers
 {
-    public class ToolBeingUpgradedChangedEventArgs : EventArgs
+    public class ToolBeingUpgradedChangedEventArgs : TrackerEventArgs
     {
         /// <summary>The player whose tool upgrade changed.</summary>
         public readonly Farmer Player;
@@ -23,7 +23,7 @@ namespace OGJTransactions.Framework.Trackers
             this.NewTool = newTool;
         }
 
-        public string ToDebugString() => $"Tool Being Upgraded Changed | {this.OldTool} -> {this.NewTool}";
+        public override string ToDebugString() => $"Tool being upgraded changed for '{this.Player?.displayName}' from '{this.OldTool?.DisplayName}' to '{this.NewTool?.DisplayName}'";
     }
 
     /// <summary>

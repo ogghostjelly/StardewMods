@@ -5,7 +5,7 @@ using StardewValley;
 
 namespace OGJTransactions.Framework.Trackers
 {
-    public class MailForTomorrowChangedEventArgs : EventArgs
+    public class MailForTomorrowChangedEventArgs : TrackerEventArgs
     {
         public readonly Farmer Player;
         public readonly string Mail;
@@ -17,6 +17,8 @@ namespace OGJTransactions.Framework.Trackers
             this.Mail = mail;
             this.Added = added;
         }
+
+        public override string ToDebugString() => $"Farmer '{this.Player?.displayName}` received mail queued for tomorrow `{this.Mail}`";
     }
     
     public sealed class MailForTomorrowChangedTracker : Tracker<MailForTomorrowChangedEventArgs>
@@ -40,7 +42,7 @@ namespace OGJTransactions.Framework.Trackers
         }
     }
 
-    public class MailReceivedEventArgs : EventArgs
+    public class MailReceivedEventArgs : TrackerEventArgs
     {
         public readonly Farmer Player;
         public readonly string Mail;
@@ -50,6 +52,8 @@ namespace OGJTransactions.Framework.Trackers
             this.Player = farmer;
             this.Mail = mail;
         }
+
+        public override string ToDebugString() => $"Farmer '{this.Player?.displayName}` received mail `{this.Mail}`";
     }
 
     /// <summary>

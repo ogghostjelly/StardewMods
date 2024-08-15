@@ -5,7 +5,7 @@ using StardewValley;
 
 namespace OGJTransactions.Framework.Trackers
 {
-    public class MoneyChangedEventArgs : EventArgs
+    public class MoneyChangedEventArgs : TrackerEventArgs
     {
         public readonly Farmer Player;
         public readonly int OldMoney;
@@ -17,6 +17,8 @@ namespace OGJTransactions.Framework.Trackers
             this.OldMoney = oldValue;
             this.NewMoney = newValue;
         }
+
+        public override string ToDebugString() => $"Farmer '{this.Player?.displayName}' money changed from `{this.OldMoney}` to `{this.NewMoney}`";
     }
 
     public sealed class MoneyChangedTracker : Tracker<MoneyChangedEventArgs>

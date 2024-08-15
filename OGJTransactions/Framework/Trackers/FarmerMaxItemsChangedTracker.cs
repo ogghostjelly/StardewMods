@@ -5,7 +5,7 @@ using StardewValley;
 
 namespace OGJTransactions.Framework.Trackers
 {
-    public class FarmerMaxItemsChangedEventArgs
+    public class FarmerMaxItemsChangedEventArgs : TrackerEventArgs
     {
         public readonly Farmer Player;
         public readonly int OldMaxItems;
@@ -17,6 +17,8 @@ namespace OGJTransactions.Framework.Trackers
             this.OldMaxItems = oldValue;
             this.NewMaxItems = newValue;
         }
+
+        public override string ToDebugString() => $"Farmer '{this.Player?.displayName}' max items changed from `{this.OldMaxItems}` to `{this.NewMaxItems}`";
     }
 
     public class FarmerMaxItemsChangedTracker : Tracker<FarmerMaxItemsChangedEventArgs>

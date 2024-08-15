@@ -1,9 +1,16 @@
 ﻿using System;
+using OGJTransactions.Framework.Utils;
 using StardewModdingAPI;
+using StardewValley;
 
 
 namespace OGJTransactions.Framework.Trackers
 {
+    public abstract class TrackerEventArgs : EventArgs, IDebugString
+    {
+        public abstract string ToDebugString();
+    }
+
     /// <summary>
     /// Base class for all trackers.
     /// </summary>

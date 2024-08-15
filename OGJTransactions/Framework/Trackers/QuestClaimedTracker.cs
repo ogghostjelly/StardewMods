@@ -9,7 +9,7 @@ using OGJTransactions.Framework.Utils;
 
 namespace OGJTransactions.Framework.Trackers
 {
-    public class QuestClaimedEventArgs : EventArgs
+    public class QuestClaimedEventArgs : TrackerEventArgs
     {
         public readonly Farmer Player;
         public readonly IQuest Quest;
@@ -22,7 +22,7 @@ namespace OGJTransactions.Framework.Trackers
             this.IsSpecialOrder = isSpecialOrder;
         }
 
-        public string ToDebugString() => $"{(this.IsSpecialOrder ? "Special Order" : "Quest")} Claimed | {this.Player.Name} | {this.Quest.GetName()}";
+        public override string ToDebugString() => $"{(this.IsSpecialOrder ? "Special order" : "Quest")} '{this.Quest.GetName()}' claimed by '{this.Player?.displayName}'";
     }
 
     public class QuestClaimedTracker : Tracker<QuestClaimedEventArgs>

@@ -13,6 +13,13 @@ namespace OGJTransactions.Framework.Trackers
         {
             this.Player = farmer;
         }
+
+        public override string ToDebugString()
+        {
+            var str = base.ToDebugString();
+            str = Char.ToLowerInvariant(str[0]) + str.Substring(1);
+            return $"Farmer '{this.Player?.displayName}' " + str;
+        }
     }
 
     public class FarmerInventoryChangedTracker : Tracker<FarmerInventoryChangedEventArgs>
@@ -30,8 +37,8 @@ namespace OGJTransactions.Framework.Trackers
                         index: e.Index,
                         oldItem: e.OldItem,
                         newItem: e.NewItem,
-                        oldStack: e.OldItem?.Stack ?? 0,
-                        newStack: e.NewItem?.Stack ?? 0,
+                        oldStack: e.OldStack,
+                        newStack: e.NewStack,
                         quantityChanged: e.QuantityChanged
                     ));
                 };

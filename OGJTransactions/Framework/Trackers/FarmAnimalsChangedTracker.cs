@@ -5,7 +5,7 @@ using System;
 
 namespace OGJTransactions.Framework.Trackers
 {
-    public class FarmAnimalsChangedEventArgs : EventArgs
+    public class FarmAnimalsChangedEventArgs : TrackerEventArgs
     {
         /// <summary>The location which changed.</summary>
         public readonly GameLocation Location;
@@ -29,7 +29,7 @@ namespace OGJTransactions.Framework.Trackers
             this.Added = added;
         }
 
-        public string ToDebugString() => $"Farm Animals Changed | {this.Location.Name} | {(this.Added ? "Added" : "Removed")} {this.Animal.Name}";
+        public override string ToDebugString() => $"Farm animal '{this.Animal?.Name}' {(this.Added ? "added to" : "removed from")} '{this.Location?.Name}'";
     }
 
     public class FarmAnimalsChangedTracker : Tracker<FarmAnimalsChangedEventArgs>

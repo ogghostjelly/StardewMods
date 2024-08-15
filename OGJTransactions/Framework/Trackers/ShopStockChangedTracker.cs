@@ -7,7 +7,7 @@ using StardewValley;
 
 namespace OGJTransactions.Framework.Trackers
 {
-    public class ShopStockChangedEventArgs : EventArgs
+    public class ShopStockChangedEventArgs : TrackerEventArgs
     {
         public readonly string ShopId;
         public readonly GameLocation Location;
@@ -71,7 +71,7 @@ namespace OGJTransactions.Framework.Trackers
             return difference;
         }
 
-        public string ToDebugString() => $"{this.ShopId} Stock Changed";
+        public override string ToDebugString() => $"'{this.ShopId}' stock changed for '{this.Player?.displayName}' in '{this.Location?.DisplayName}'";
     }
 
     /// <summary>

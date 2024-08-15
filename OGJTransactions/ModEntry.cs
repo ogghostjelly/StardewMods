@@ -14,9 +14,8 @@ using OGJTransactions.Framework.Utils;
 /*
 TODO finish the shop location translation table
 TODO playtest
-TODO track -> store -> extrapolate
-TODO detect sending money
-TODO tool upgrade doesnt detect copper being removed from inventory?
+TODO track -> store -> extrapolate (refactor)
+TODO detect sending money ("totalMoneyGifted" stat) or detect when money leaves on player and enters another in the same frame
 */
 
 
@@ -24,6 +23,7 @@ namespace OGJTransactions
 {
     internal static class Debug
     {
+        public static bool DebugLoggingEnabled = true;
         public static IModHelper Helper;
         public static IMonitor Monitor;
 
@@ -31,6 +31,21 @@ namespace OGJTransactions
         {
             Helper = helper;
             Monitor = monitor;
+        }
+
+        public static void Log(IDebugString message)
+        {
+            Debug.Log(message.ToDebugString());
+        }
+
+        public static void Log(string message)
+        {
+            if (!DebugLoggingEnabled)
+            {
+                return;
+            }
+
+            Monitor.Log(message, LogLevel.Debug);
         }
     }
 
@@ -79,6 +94,10 @@ namespace OGJTransactions
                             Monitor.Log(str, LogLevel.Info);
 
                         TransactionUtils.AddTransaction(player, this.transaction);
+                    }
+                    else
+                    {
+                        Debug.Log($"Decaying data died without creating a transaction!");
                     }
 
                     return true;
@@ -177,6 +196,8 @@ namespace OGJTransactions
 
         private void OnMailForTomorrowChanged(object sender, MailForTomorrowChangedEventArgs e)
         {
+            Debug.Log(e);
+
             OnFarmerEvent(e.Player, (value) =>
             {
                 value.transaction.MailForTomorrow.Add(e.Mail);
@@ -187,6 +208,8 @@ namespace OGJTransactions
 
         private void OnMailReceived(object sender, MailReceivedEventArgs e)
         {
+            Debug.Log(e);
+
             OnFarmerEvent(e.Player, (value) =>
             {
                 value.transaction.MailSeen.Add(e.Mail);
@@ -197,6 +220,8 @@ namespace OGJTransactions
 
         private void OnFarmerMaxItemsChanged(object sender, FarmerMaxItemsChangedEventArgs e)
         {
+            Debug.Log(e);
+
             OnFarmerEvent(e.Player, (value) =>
             {
                 value.transaction.MaxItems = new MaxItemsInfo(e.OldMaxItems, e.NewMaxItems);
@@ -207,6 +232,8 @@ namespace OGJTransactions
 
         private void OnQuestClaimed(object sender, QuestClaimedEventArgs e)
         {
+            Debug.Log(e);
+
             OnFarmerEvent(e.Player, (value) =>
             {
                 value.transaction.ClaimedQuests
@@ -218,6 +245,8 @@ namespace OGJTransactions
 
         private void OnStockChanged(object sender, ShopStockChangedEventArgs e)
         {
+            Debug.Log(e);
+
             OnGenericEvent((value) =>
             {
                 var difference = e.GetDifference();
@@ -253,6 +282,8 @@ namespace OGJTransactions
 
         private void OnDaysUntilHouseUpgraded(object sender, DaysUntilHouseUpgradeChangedEventArgs e)
         {
+            Debug.Log(e);
+
             OnFarmerEvent(e.Player, (value) =>
             {
                 value.transaction.UpgradedHouses
@@ -264,6 +295,8 @@ namespace OGJTransactions
 
         private void OnFarmAnimalsChanged(object sender, FarmAnimalsChangedEventArgs e)
         {
+            Debug.Log(e);
+
             OnGenericEvent((value) =>
             {
                 if (e.Added)
@@ -283,6 +316,8 @@ namespace OGJTransactions
 
         private void OnBuildingListChanged(object sender, BuildingListChangedEventArgs e)
         {
+            Debug.Log($"Building list changed");
+
             OnGenericEvent((value) =>
             {
                 value.transaction.BoughtBuildings.AddRange(
@@ -297,20 +332,27 @@ namespace OGJTransactions
 
         private void OnInventoryModified(object sender, FarmerInventoryChangedEventArgs e)
         {
+            Debug.Log(e);
+
             OnFarmerEvent(e.Player, (value) =>
             {
                 if (e.QuantityChanged)
                 {
                     if (e.OldStack != e.NewStack)
-                        value.transaction.InventoryInfo.Add(new InventoryItemInfo(e.NewItem, e.OldStack, e.NewStack));
+                    {
+                        value.transaction.InventoryInfo.Add(new InventoryItemInfo(e.NewItem ?? e.OldItem, e.OldStack, e.NewStack));
+                    }
                 }
                 else
                 {
                     if (e.OldItem != null && e.OldItem.Stack != 0)
+                    {
                         value.transaction.InventoryInfo.Add(new InventoryItemInfo(e.OldItem, e.OldStack, 0));
-
+                    }
                     if (e.NewItem != null && e.NewItem.Stack != 0)
+                    {
                         value.transaction.InventoryInfo.Add(new InventoryItemInfo(e.NewItem, 0, e.NewStack));
+                    }
                 }
 
                 value.Regen();
@@ -319,6 +361,8 @@ namespace OGJTransactions
 
         private void OnMoneyChanged(object sender, MoneyChangedEventArgs e)
         {
+            Debug.Log(e);
+
             void action(DecayingData value)
             {
                 if (value.transaction.NewMoney - value.transaction.OldMoney != 0)
@@ -347,6 +391,8 @@ namespace OGJTransactions
 
         private void OnShippingBinItemChanged(object sender, ShippingBinItemChangedEventArgs e)
         {
+            Debug.Log(e);
+
             void action(DecayingData value)
             {
                 value.transaction.SoldShippingBinItems
@@ -367,6 +413,8 @@ namespace OGJTransactions
 
         private void OnToolBeingUpgradedChanged(object sender, ToolBeingUpgradedChangedEventArgs e)
         {
+            Debug.Log(e);
+
             OnFarmerEvent(e.Player, (value) =>
             {
                 value.transaction.UpgradedTools

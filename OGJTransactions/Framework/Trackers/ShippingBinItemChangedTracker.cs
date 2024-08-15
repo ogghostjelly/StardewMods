@@ -8,7 +8,7 @@ using System;
 
 namespace OGJTransactions.Framework.Trackers
 {
-    public class ShippingBinItemChangedEventArgs : EventArgs
+    public class ShippingBinItemChangedEventArgs : TrackerEventArgs
     {
         public readonly Farmer Player;
         public readonly Item Item;
@@ -21,7 +21,7 @@ namespace OGJTransactions.Framework.Trackers
             this.Added = added;
         }
 
-        public string ToDebugString() => $"Shipping Bin Item Changed | {this.Player.Name} | {(this.Added ? "Added" : "Removed")} {this.Item.Name} x{this.Item.Stack}";
+        public override string ToDebugString() => $"Item `{this.Item?.DisplayName}*{this.Item?.Stack}` {(this.Added ? "added" : "removed")} to shipping bin by {this.Player?.displayName}";
     }
 
     public class ShippingBinItemChangedTracker : Tracker<ShippingBinItemChangedEventArgs>

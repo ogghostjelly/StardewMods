@@ -9,7 +9,7 @@ using System.Xml.Serialization;
 
 namespace OGJTransactions.Framework.Trackers
 {
-    public class InventoryChangedEventArgs : EventArgs
+    public class InventoryChangedEventArgs : TrackerEventArgs
     {
         public readonly int Index;
 
@@ -33,6 +33,10 @@ namespace OGJTransactions.Framework.Trackers
 
             this.QuantityChanged = quantityChanged;
         }
+
+        public override string ToDebugString() => this.QuantityChanged ?
+                $"Inventory quantity changed at index `{this.Index}` from `{this.OldItem?.DisplayName}*{this.OldStack}` to `{this.NewItem?.DisplayName}*{this.NewStack}`" :
+                $"Inventory slot changed at index `{this.Index}` from `{this.OldItem?.DisplayName}*{this.OldItem?.Stack}` to `{this.NewItem?.DisplayName}*{this.NewItem?.Stack}`";
     }
 
     /// <summary>
@@ -74,7 +78,7 @@ namespace OGJTransactions.Framework.Trackers
         }
     }
 
-    public class InventoryStackChangedEventArgs : EventArgs
+    public class InventoryStackChangedEventArgs : TrackerEventArgs
     {
         public readonly int Index;
         public readonly Item Item;
@@ -88,6 +92,8 @@ namespace OGJTransactions.Framework.Trackers
             this.OldStack = oldStack;
             this.NewStack = newStack;
         }
+
+        public override string ToDebugString() => $"Inventory quantity changed at index `{this.Index}` from `{this.Item?.DisplayName}*{this.OldStack}` to `{this.Item?.DisplayName}*{this.NewStack}`";
     }
 
     /// <summary>
@@ -151,11 +157,11 @@ namespace OGJTransactions.Framework.Trackers
         }
     }
 
-    public class InventorySlotChangedEventArgs : EventArgs
+    public class InventorySlotChangedEventArgs : TrackerEventArgs
     {
         public readonly int Index;
-        public readonly StardewValley.Item OldItem;
-        public readonly StardewValley.Item NewItem;
+        public readonly Item OldItem;
+        public readonly Item NewItem;
 
         public InventorySlotChangedEventArgs(int index, StardewValley.Item oldItem, StardewValley.Item newItem)
         {
@@ -163,6 +169,8 @@ namespace OGJTransactions.Framework.Trackers
             this.OldItem = oldItem;
             this.NewItem = newItem;
         }
+
+        public override string ToDebugString() => $"Inventory slot changed at index `{this.Index}` from `{this.OldItem?.DisplayName}*{this.OldItem?.Stack}` to `{this.NewItem?.DisplayName}*{this.NewItem?.Stack}`";
     }
 
     /// <summary>
