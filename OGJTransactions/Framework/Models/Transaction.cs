@@ -30,6 +30,7 @@ namespace OGJTransactions.Framework.Models
         public MaxItemsInfo MaxItems;
         public List<string> MailSeen = new List<string>();
         public List<string> MailForTomorrow = new List<string>();
+        public TotalMoneyGiftedInfo TotalMoneyGifted;
 
         public Transaction()
         {
@@ -87,7 +88,8 @@ namespace OGJTransactions.Framework.Models
                 !this.ClaimedQuests.Any() &&
                 !this.ShopPurchases.Any() &&
                 !this.MailSeen.Any() &&
-                this.MaxItems == null)
+                this.MaxItems == null &&
+                this.TotalMoneyGifted == null)
             {
                 // If the amount of money the player lost
                 // is equivalent to the price of an item in the shop,
@@ -213,6 +215,11 @@ namespace OGJTransactions.Framework.Models
             if (this.MailForTomorrow.Contains("JojaMember%&NL&%"))
             {
                 yield return $"Bought Joja Membership";
+            }
+
+            if (this.TotalMoneyGifted != null)
+            {
+                yield return $"Gifted {this.TotalMoneyGifted.NewMoney - this.TotalMoneyGifted.OldMoney: $0,0;-$#,#} to someone";
             }
         }
     }

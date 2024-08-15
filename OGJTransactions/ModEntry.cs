@@ -9,13 +9,15 @@ using StardewValley;
 using System.Linq;
 using OGJTransactions.Framework.Models.Info;
 using OGJTransactions.Framework.Utils;
+using StardewValley.Constants;
 
 
 /*
 TODO finish the shop location translation table
 TODO playtest
 TODO track -> store -> extrapolate (refactor)
-TODO detect sending money ("totalMoneyGifted" stat) or detect when money leaves on player and enters another in the same frame
+TODO detect receiver when sending money
+TODO doesn't track offline players: offline players can have their money changed from sending ugh
 */
 
 
@@ -133,6 +135,7 @@ namespace OGJTransactions
             new FarmerMaxItemsChangedTracker(Helper, Monitor).Fired += OnFarmerMaxItemsChanged;
             new MailReceivedTracker(Helper, Monitor).Fired += OnMailReceived;
             new MailForTomorrowChangedTracker(Helper, Monitor).Fired += OnMailForTomorrowChanged;
+            new StatsChangedTracker(Helper, Monitor).Fired += OnStatsChanged;
 
             Helper.Events.GameLoop.UpdateTicked += GameLoop_UpdateTicked;
             Helper.Events.GameLoop.Saving += GameLoop_Saving;
@@ -192,6 +195,24 @@ namespace OGJTransactions
             genericData = null;
             genericOwner = null;
             data.Clear();
+        }
+
+        private void OnStatsChanged(object sender, StatsChangedEventArgs e)
+        {
+            Debug.Log(e);
+
+            OnFarmerEvent(e.Player, (value) =>
+            {
+                if (e.Stat == StatKeys.TotalMoneyGifted)
+                {
+                    value.transaction.TotalMoneyGifted = new TotalMoneyGiftedInfo(
+                        oldValue: e.OldValue,
+                        newValue: e.NewValue
+                    );
+
+                    value.Regen();
+                }
+            });
         }
 
         private void OnMailForTomorrowChanged(object sender, MailForTomorrowChangedEventArgs e)
