@@ -6,6 +6,7 @@ using StardewValley.GameData.Shops;
 using StardewModdingAPI;
 using OGJTransactions.Framework.Trackers;
 using System;
+using StardewValley.Locations;
 
 namespace OGJTransactions.Framework
 {
@@ -65,44 +66,28 @@ namespace OGJTransactions.Framework
             ["SeedShop"] = (player) => new List<string> { "SeedShop" },
             ["AdventureGuild"] = (player) => new List<string> { "AdventureShop", "AdventureGuildRecovery" },
             ["AnimalShop"] = (player) => new List<string> { "AnimalShop", "PetAdoption" },
-            ["Blacksmith"] = (player) => new List<string> { "Blacksmith", "ClintUpgrade" },
-            ["Forest"] = (player) => new List<string> { "Traveler", "HatMouse" },
+            ["Blacksmith"] = (player) => new List<string> { "Blacksmith" },
+            ["Forest"] = (player) =>
+            {
+                var shops = new List<string>();
+
+                if (Game1.getLocationFromName("Forest") is Forest forest && forest.travelingMerchantDay)
+                {
+                    shops.Add("Traveler");
+                }
+                if (player.achievements.Count > 0)
+                {
+                    shops.Add("HatMouse");
+                }
+                
+                return shops;
+            },
             ["FishShop"] = (player) => new List<string> { "FishShop" },
             ["Hospital"] = (player) => new List<string> { "Hospital" },
             ["Mine"] = (player) => player.canUnderstandDwarves ? new List<string> { "Dwarf" } : new List<string>(),
             ["Sewer"] = (player) => new List<string> { "ShadowShop" },
+            ["JojaMart"] = (player) => new List<string> { "Joja" }, 
             ["Desert"] = (player) => new List<string> { "DesertTrade" },
-            /*["DesertFestival"] = (player) => new List<string>
-            {
-                "DesertFestival_Abigail",
-                "DesertFestival_Maru",
-                "DesertFestival_Emily",
-                "DesertFestival_Leah",
-                "DesertFestival_Harvey",
-                "DesertFestival_Pierre",
-                "DesertFestival_Sam",
-                "DesertFestival_Sebastian",
-                "DesertFestival_Alex",
-                "DesertFestival_Caroline",
-                "DesertFestival_Gus",
-                "DesertFestival_Elliott",
-                "DesertFestival_Haley",
-                "DesertFestival_Demetrius",
-                "DesertFestival_Clint",
-                "DesertFestival_Robin",
-                "DesertFestival_Pam",
-                "DesertFestival_Penny",
-                "DesertFestival_Leo",
-                "DesertFestival_Evelyn",
-                "DesertFestival_George",
-                "DesertFestival_Marnie",
-                "DesertFestival_Shane",
-                "DesertFestival_Jas",
-                "DesertFestival_Jodi",
-                "DesertFestival_Vincent",
-                "DesertFestival_Kent",
-                "DesertFestival_EggShop",
-            },*/
         };
 
         /*
@@ -129,7 +114,6 @@ namespace OGJTransactions.Framework
             ["Furniture Catalogue"] = new string[] { },
             ["IceCreamStand"] = new string[] { },
             ["IslandTrade"] = new string[] { },
-            ["Joja"] = new string[] { },
             ["QiGemShop"] = new string[] { },
             ["ResortBar"] = new string[] { },
             ["Saloon"] = new string[] { },
@@ -137,12 +121,7 @@ namespace OGJTransactions.Framework
             ["Bookseller"] = new string[] { },
             ["VolcanoShop"] = new string[] { },
             ["Raccoon"] = new string[] { },
-            ["JojaFurnitureCatalogue"] = new string[] { },
-            ["WizardFurnitureCatalogue"] = new string[] { },
-            ["JunimoFurnitureCatalogue"] = new string[] { },
             ["BooksellerTrade"] = new string[] { },
-            ["RetroFurnitureCatalogue"] = new string[] { },
-            ["TrashFurnitureCatalogue"] = new string[] { },
 
             ["Catalogue"] = new string[] { },
     };

@@ -15,6 +15,8 @@ using OGJTransactions.Framework.Utils;
 TODO finish the shop location translation table
 TODO playtest
 TODO track -> store -> extrapolate
+TODO detect sending money
+TODO tool upgrade doesnt detect copper being removed from inventory?
 */
 
 
@@ -222,7 +224,6 @@ namespace OGJTransactions
 
                 foreach (var (key, val) in difference.Added)
                 {
-                
                     value.transaction.ShopPurchases.Add(new ShopStockChangeInfo(
                         shopId: e.ShopId,
                         salable: key,
