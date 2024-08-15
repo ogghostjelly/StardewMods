@@ -29,6 +29,7 @@ namespace OGJTransactions.Framework.Models
         public LocationInfo Location;
         public MaxItemsInfo MaxItems;
         public List<string> MailSeen = new List<string>();
+        public List<string> MailForTomorrow = new List<string>();
 
         public Transaction()
         {
@@ -207,6 +208,11 @@ namespace OGJTransactions.Framework.Models
             foreach (var value in this.MailSeen)
             {
                 yield return $"Received mail `{value}`";
+            }
+
+            if (this.MailForTomorrow.Contains("JojaMember%&NL&%"))
+            {
+                yield return $"Bought Joja Membership";
             }
         }
     }
