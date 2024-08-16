@@ -61,44 +61,11 @@ namespace OGJTransactions.Framework
             }
         }
 
-        private static readonly Dictionary<string, Func<Farmer, List<string>>> locationToShops = new Dictionary<string, Func<Farmer, List<string>>>()
-        {
-            ["SeedShop"] = (player) => new List<string> { "SeedShop" },
-            ["AdventureGuild"] = (player) => new List<string> { "AdventureShop", "AdventureGuildRecovery" },
-            ["AnimalShop"] = (player) => new List<string> { "AnimalShop", "PetAdoption" },
-            ["Blacksmith"] = (player) => new List<string> { "Blacksmith" },
-            ["Forest"] = (player) =>
-            {
-                var shops = new List<string>();
-
-                if (Game1.getLocationFromName("Forest") is Forest forest && forest.travelingMerchantDay)
-                {
-                    shops.Add("Traveler");
-                }
-                if (player.achievements.Count > 0)
-                {
-                    shops.Add("HatMouse");
-                }
-                
-                return shops;
-            },
-            ["FishShop"] = (player) => new List<string> { "FishShop" },
-            ["Hospital"] = (player) => new List<string> { "Hospital" },
-            ["Mine"] = (player) => player.canUnderstandDwarves ? new List<string> { "Dwarf" } : new List<string>(),
-            ["Sewer"] = (player) => new List<string> { "ShadowShop" },
-            ["JojaMart"] = (player) => new List<string> { "Joja" }, 
-            ["Desert"] = (player) => new List<string> { "DesertTrade" },
-        };
-
         /*
         TODO finish setting all the locations
         
         private static readonly Dictionary<string, string[]> shopToLocations = new Dictionary<string, string[]>()
         {
-            ["BoxOffice"] = new string[] { },
-            ["Carpenter"] = new string[] { },
-            ["Casino"] = new string[] { },
-            ["Concessions"] = new string[] { },
             ["Festival_DanceOfTheMoonlightJellies_Pierre"] = new string[] { },
             ["Festival_EggFestival_Pierre"] = new string[] { },
             ["Festival_FeastOfTheWinterStar_Pierre"] = new string[] { },
@@ -111,30 +78,120 @@ namespace OGJTransactions.Framework
             ["Festival_NightMarket_MagicBoat_Day3"] = new string[] { },
             ["Festival_SpiritsEve_Pierre"] = new string[] { },
             ["Festival_StardewValleyFair_StarTokens"] = new string[] { },
-            ["Furniture Catalogue"] = new string[] { },
-            ["IceCreamStand"] = new string[] { },
-            ["IslandTrade"] = new string[] { },
-            ["QiGemShop"] = new string[] { },
-            ["ResortBar"] = new string[] { },
-            ["Saloon"] = new string[] { },
-            ["Sandy"] = new string[] { },
-            ["Bookseller"] = new string[] { },
             ["VolcanoShop"] = new string[] { },
-            ["Raccoon"] = new string[] { },
-            ["BooksellerTrade"] = new string[] { },
-
-            ["Catalogue"] = new string[] { },
     };
             */
         
         public static IEnumerable<string> GetShopsInLocation(Farmer player, string locationId)
         {
-            if (!locationToShops.ContainsKey(locationId))
+            switch (locationId)
             {
-                return Enumerable.Empty<string>();
+                case "SeedShop":
+                {
+                    yield return "SeedShop";
+                    break;
+                }
+                case "AdventureGuild":
+                {
+                    yield return "AdventureShop";
+                    yield return "AdventureGuildRecovery";
+                    break;
+                }
+                case "AnimalShop":
+                {
+                    yield return "AnimalShop";
+                    yield return "PetAdoption";
+                    break;
+                }
+                case "Blacksmith":
+                {
+                    yield return "Blacksmith";
+                    break;
+                }
+                case "Forest":
+                {
+                    if (Game1.getLocationFromName("Forest") is Forest forest && forest.travelingMerchantDay)
+                    {
+                        yield return "Traveler";
+                    }
+                    if (player.achievements.Count > 0)
+                    {
+                        yield return "HatMouse";
+                    }
+                    break;
+                }
+                case "FishShop":
+                {
+                    yield return "FishShop";
+                    break;
+                }
+                case "Hospital":
+                {
+                    yield return "Hospital";
+                    break;
+                }
+                case "Mine":
+                {
+                    if (player.canUnderstandDwarves)
+                    {
+                        yield return "Dwarf";
+                    }
+                    break;
+                }
+                case "Sewer":
+                {
+                    yield return "ShadowShop";
+                    break;
+                }
+                case "JojaMart":
+                {
+                    yield return "Joja";
+                    break;
+                }
+                case "Desert":
+                {
+                    yield return "DesertTrade";
+                    break;
+                }
+                case "ScienceHouse":
+                {
+                    yield return "Carpenter";
+                    break;
+                }
+                case "MovieTheater":
+                {
+                    yield return "BoxOffice";
+                    yield return "Concessions";
+                    break;
+                }
+                case "Town":
+                {
+                    if (Game1.season == Season.Summer && !Game1.isRaining && Game1.Date.DayOfWeek != DayOfWeek.Wednesday)
+                    {
+                        yield return "IceCreamStand";
+                    }
+                    if (Utility.getDaysOfBooksellerThisSeason().Contains(Game1.dayOfMonth))
+                    {
+                        yield return "Bookseller";
+                    }
+                    break;
+                }
+                case "Saloon":
+                {
+                    yield return "Saloon";
+                    break;
+                }
+                case "SandyHouse":
+                {
+                    yield return "Sandy";
+                    break;
+                }
+                case "IslandSouth":
+                {
+                    yield return "ResortBar";
+                    break;
+                }
             }
-
-            return locationToShops[locationId](player);
         }
 
         /// <summary>Modified decompile of <see cref="ShopBuilder.GetShopStock(string)"/>. Get the inventory to sell for a shop menu.</summary>
