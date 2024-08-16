@@ -60,13 +60,6 @@ namespace OGJTransactions.Framework
                 return previousStocks[(location, player)][shop];
             }
         }
-
-        /*
-        TODO finish setting all the locations
-        "Festival_NightMarket_DecorationBoat"
-        "Festival_NightMarket_MagicBoat_Day" + this.getDayOfNightMarket()
-        "VolcanoShop"
-        */
         
         public static IEnumerable<string> GetShopsInLocation(Farmer player, string locationId)
         {
@@ -175,6 +168,21 @@ namespace OGJTransactions.Framework
                 case "IslandSouth":
                 {
                     yield return "ResortBar";
+                    break;
+                }
+                case "VolcanoDungeon5":
+                {
+                    yield return "VolcanoShop";
+                    break;
+                }
+                case "BeachNightMarket":
+                {
+                    if (Game1.getLocationFromName("BeachNightMarket") is BeachNightMarket beach)
+                    {
+                        yield return "Traveler";
+                        yield return "Festival_NightMarket_DecorationBoat";
+                        yield return "Festival_NightMarket_MagicBoat_Day" + beach.getDayOfNightMarket();
+                    }
                     break;
                 }
                 case "Temp":

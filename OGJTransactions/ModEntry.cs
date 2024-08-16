@@ -13,8 +13,7 @@ using StardewValley.Constants;
 
 
 /*
-TODO finish the shop location translation table
-TODO playtest
+TODO playtest (beachnightmarket is probably not well tested)
 TODO track -> store -> extrapolate (refactor)
 TODO detect receiver when sending money
 */
