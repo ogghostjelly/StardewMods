@@ -63,19 +63,8 @@ namespace OGJTransactions.Framework
 
         /*
         TODO finish setting all the locations
-        
-        "Festival_DanceOfTheMoonlightJellies_Pierre"
-        "Festival_EggFestival_Pierre"
-        "Festival_FeastOfTheWinterStar_Pierre"
-        "Festival_FestivalOfIce_TravelingMerchant"
-        "Festival_FlowerDance_Pierre"
-        "Festival_Luau_Pierre"
         "Festival_NightMarket_DecorationBoat"
-        "Festival_NightMarket_MagicBoat_Day1"
-        "Festival_NightMarket_MagicBoat_Day2"
-        "Festival_NightMarket_MagicBoat_Day3"
-        "Festival_SpiritsEve_Pierre"
-        "Festival_StardewValleyFair_StarTokens"
+        "Festival_NightMarket_MagicBoat_Day" + this.getDayOfNightMarket()
         "VolcanoShop"
         */
         
@@ -186,6 +175,40 @@ namespace OGJTransactions.Framework
                 case "IslandSouth":
                 {
                     yield return "ResortBar";
+                    break;
+                }
+                case "Temp":
+                {
+                    if (Game1.CurrentEvent == null)
+                    {
+                        break;
+                    }
+
+                    switch (Game1.CurrentEvent.id)
+                    {
+                        case "festival_fall27":
+                            yield return "Festival_SpiritsEve_Pierre";
+                            break;
+                        case "festival_spring13":
+                            yield return "Festival_EggFestival_Pierre";
+                            break;
+                        case "festival_spring24":
+                            yield return "Festival_FlowerDance_Pierre";
+                            break;
+                        case "festival_summer11":
+                            yield return "Festival_Luau_Pierre";
+                            break;
+                        case "festival_summer28":
+                            yield return "Festival_DanceOfTheMoonlightJellies_Pierre";
+                            break;
+                        case "festival_winter8":
+                            yield return "Festival_FestivalOfIce_TravelingMerchant";
+                            break;
+                        case "festival_winter25":
+                            yield return "Festival_FeastOfTheWinterStar_Pierre";
+                            break;
+                    }
+
                     break;
                 }
             }
