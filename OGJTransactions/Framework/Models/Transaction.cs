@@ -39,27 +39,30 @@ namespace OGJTransactions.Framework.Models
 
         public virtual void OnAdding(IModHelper helper, Farmer player)
         {
-            foreach (var shopId in ShopUtils.GetShopsInLocation(player, player.currentLocation.Name))
+            if (player.currentLocation != null)
             {
-                var previousStock = ShopUtils.History
-                    .GetPreviousStock(player.currentLocation.Name, player, shopId) ??
-                    ShopUtils.GetShopStock(shopId, player.currentLocation, player);
-
-                if (!this.ShopStockInLocation.ContainsKey(shopId))
+                foreach (var shopId in ShopUtils.GetShopsInLocation(player, player.currentLocation.Name))
                 {
-                    this.ShopStockInLocation.Add(shopId, new List<ShopStockInfo>());
+                    var previousStock = ShopUtils.History
+                        .GetPreviousStock(player.currentLocation.Name, player, shopId) ??
+                        ShopUtils.GetShopStock(shopId, player.currentLocation, player);
+
+                    if (!this.ShopStockInLocation.ContainsKey(shopId))
+                    {
+                        this.ShopStockInLocation.Add(shopId, new List<ShopStockInfo>());
+                    }
+
+                    foreach (var kvp in previousStock)
+                    {
+                        this.ShopStockInLocation[shopId].Add(new ShopStockInfo(
+                            salable: new SalableInfo(kvp.Key),
+                            item: new ItemStockInfo(kvp.Value)
+                        ));
+                    }
                 }
 
-                foreach (var kvp in previousStock)
-                {
-                    this.ShopStockInLocation[shopId].Add(new ShopStockInfo(
-                        salable: new SalableInfo(kvp.Key),
-                        item: new ItemStockInfo(kvp.Value)
-                    ));
-                }
+                this.Location = new LocationInfo(player.currentLocation);
             }
-
-            this.Location = new LocationInfo(player.currentLocation);
         }
 
         public string GetTitle()

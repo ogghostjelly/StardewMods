@@ -64,23 +64,20 @@ namespace OGJTransactions.Framework
         /*
         TODO finish setting all the locations
         
-        private static readonly Dictionary<string, string[]> shopToLocations = new Dictionary<string, string[]>()
-        {
-            ["Festival_DanceOfTheMoonlightJellies_Pierre"] = new string[] { },
-            ["Festival_EggFestival_Pierre"] = new string[] { },
-            ["Festival_FeastOfTheWinterStar_Pierre"] = new string[] { },
-            ["Festival_FestivalOfIce_TravelingMerchant"] = new string[] { },
-            ["Festival_FlowerDance_Pierre"] = new string[] { },
-            ["Festival_Luau_Pierre"] = new string[] { },
-            ["Festival_NightMarket_DecorationBoat"] = new string[] { },
-            ["Festival_NightMarket_MagicBoat_Day1"] = new string[] { },
-            ["Festival_NightMarket_MagicBoat_Day2"] = new string[] { },
-            ["Festival_NightMarket_MagicBoat_Day3"] = new string[] { },
-            ["Festival_SpiritsEve_Pierre"] = new string[] { },
-            ["Festival_StardewValleyFair_StarTokens"] = new string[] { },
-            ["VolcanoShop"] = new string[] { },
-    };
-            */
+        "Festival_DanceOfTheMoonlightJellies_Pierre"
+        "Festival_EggFestival_Pierre"
+        "Festival_FeastOfTheWinterStar_Pierre"
+        "Festival_FestivalOfIce_TravelingMerchant"
+        "Festival_FlowerDance_Pierre"
+        "Festival_Luau_Pierre"
+        "Festival_NightMarket_DecorationBoat"
+        "Festival_NightMarket_MagicBoat_Day1"
+        "Festival_NightMarket_MagicBoat_Day2"
+        "Festival_NightMarket_MagicBoat_Day3"
+        "Festival_SpiritsEve_Pierre"
+        "Festival_StardewValleyFair_StarTokens"
+        "VolcanoShop"
+        */
         
         public static IEnumerable<string> GetShopsInLocation(Farmer player, string locationId)
         {

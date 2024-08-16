@@ -17,7 +17,6 @@ TODO finish the shop location translation table
 TODO playtest
 TODO track -> store -> extrapolate (refactor)
 TODO detect receiver when sending money
-TODO sending money errors because of some issue with farmer events firing at once i think
 */
 
 
@@ -88,6 +87,7 @@ namespace OGJTransactions
                 {
                     if (this.IsValid())
                     {
+                        Debug.LogEvent($"PLAYER GOT EVENT: {player?.displayName}");
                         this.transaction.OnAdding(Helper, player);
 
                         Monitor.Log($"{player.Name} made a transaction!", LogLevel.Info);
