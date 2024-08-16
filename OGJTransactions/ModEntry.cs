@@ -25,7 +25,7 @@ namespace OGJTransactions
 {
     internal static class Debug
     {
-        public static bool DebugLoggingEnabled = true;
+        public static bool EventLoggingEnabled = true;
         public static IModHelper Helper;
         public static IMonitor Monitor;
 
@@ -35,14 +35,14 @@ namespace OGJTransactions
             Monitor = monitor;
         }
 
-        public static void Log(IDebugString message)
+        public static void LogEvent(IDebugString message)
         {
-            Debug.Log(message.ToDebugString());
+            Debug.LogEvent(message.ToDebugString());
         }
 
-        public static void Log(string message)
+        public static void LogEvent(string message)
         {
-            if (!DebugLoggingEnabled)
+            if (!EventLoggingEnabled)
             {
                 return;
             }
@@ -99,7 +99,7 @@ namespace OGJTransactions
                     }
                     else
                     {
-                        Debug.Log($"Decaying data died without creating a transaction!");
+                        Debug.LogEvent($"Decaying data died without creating a transaction!");
                     }
 
                     return true;
@@ -199,25 +199,27 @@ namespace OGJTransactions
 
         private void OnStatsChanged(object sender, StatsChangedEventArgs e)
         {
-            Debug.Log(e);
+            if (e.Stat != StatKeys.TotalMoneyGifted)
+            {
+                return;
+            }
+
+            Debug.LogEvent(e);
 
             OnFarmerEvent(e.Player, (value) =>
             {
-                if (e.Stat == StatKeys.TotalMoneyGifted)
-                {
-                    value.transaction.TotalMoneyGifted = new TotalMoneyGiftedInfo(
-                        oldValue: e.OldValue,
-                        newValue: e.NewValue
-                    );
+                value.transaction.TotalMoneyGifted = new TotalMoneyGiftedInfo(
+                    oldValue: e.OldValue,
+                    newValue: e.NewValue
+                );
 
-                    value.Regen();
-                }
+                value.Regen();
             });
         }
 
         private void OnMailForTomorrowChanged(object sender, MailForTomorrowChangedEventArgs e)
         {
-            Debug.Log(e);
+            Debug.LogEvent(e);
 
             OnFarmerEvent(e.Player, (value) =>
             {
@@ -229,7 +231,7 @@ namespace OGJTransactions
 
         private void OnMailReceived(object sender, MailReceivedEventArgs e)
         {
-            Debug.Log(e);
+            Debug.LogEvent(e);
 
             OnFarmerEvent(e.Player, (value) =>
             {
@@ -241,7 +243,7 @@ namespace OGJTransactions
 
         private void OnFarmerMaxItemsChanged(object sender, FarmerMaxItemsChangedEventArgs e)
         {
-            Debug.Log(e);
+            Debug.LogEvent(e);
 
             OnFarmerEvent(e.Player, (value) =>
             {
@@ -253,7 +255,7 @@ namespace OGJTransactions
 
         private void OnQuestClaimed(object sender, QuestClaimedEventArgs e)
         {
-            Debug.Log(e);
+            Debug.LogEvent(e);
 
             OnFarmerEvent(e.Player, (value) =>
             {
@@ -266,7 +268,7 @@ namespace OGJTransactions
 
         private void OnStockChanged(object sender, ShopStockChangedEventArgs e)
         {
-            Debug.Log(e);
+            Debug.LogEvent(e);
 
             OnGenericEvent((value) =>
             {
@@ -303,7 +305,7 @@ namespace OGJTransactions
 
         private void OnDaysUntilHouseUpgraded(object sender, DaysUntilHouseUpgradeChangedEventArgs e)
         {
-            Debug.Log(e);
+            Debug.LogEvent(e);
 
             OnFarmerEvent(e.Player, (value) =>
             {
@@ -316,7 +318,7 @@ namespace OGJTransactions
 
         private void OnFarmAnimalsChanged(object sender, FarmAnimalsChangedEventArgs e)
         {
-            Debug.Log(e);
+            Debug.LogEvent(e);
 
             OnGenericEvent((value) =>
             {
@@ -337,7 +339,7 @@ namespace OGJTransactions
 
         private void OnBuildingListChanged(object sender, BuildingListChangedEventArgs e)
         {
-            Debug.Log($"Building list changed");
+            Debug.LogEvent($"Building list changed");
 
             OnGenericEvent((value) =>
             {
@@ -353,7 +355,7 @@ namespace OGJTransactions
 
         private void OnInventoryModified(object sender, FarmerInventoryChangedEventArgs e)
         {
-            Debug.Log(e);
+            Debug.LogEvent(e);
 
             OnFarmerEvent(e.Player, (value) =>
             {
@@ -382,7 +384,7 @@ namespace OGJTransactions
 
         private void OnMoneyChanged(object sender, MoneyChangedEventArgs e)
         {
-            Debug.Log(e);
+            Debug.LogEvent(e);
 
             void action(DecayingData value)
             {
@@ -412,7 +414,7 @@ namespace OGJTransactions
 
         private void OnShippingBinItemChanged(object sender, ShippingBinItemChangedEventArgs e)
         {
-            Debug.Log(e);
+            Debug.LogEvent(e);
 
             void action(DecayingData value)
             {
@@ -434,7 +436,7 @@ namespace OGJTransactions
 
         private void OnToolBeingUpgradedChanged(object sender, ToolBeingUpgradedChangedEventArgs e)
         {
-            Debug.Log(e);
+            Debug.LogEvent(e);
 
             OnFarmerEvent(e.Player, (value) =>
             {
