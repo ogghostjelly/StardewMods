@@ -1,1 +1,0 @@
-/home/johnny/Desktop/Git/MonoDevelop/StardewMods/OGJTransactions/obj/Debug/OGJTransactions.csproj.CoreCompileInputs.cache

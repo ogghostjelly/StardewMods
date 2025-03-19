@@ -52,7 +52,7 @@ namespace OGJTransactions.Framework.Trackers
             value.fieldChangeEvent += (field, oldValue, newValue) =>
             {
                 OnFired(new MoneyChangedEventArgs(
-                    farmer: Game1.getFarmerMaybeOffline(key),
+                    farmer: Game1.GetPlayer(key),
                     oldValue: oldValue,
                     newValue: newValue
                 ));

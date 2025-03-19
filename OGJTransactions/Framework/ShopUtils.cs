@@ -244,7 +244,7 @@ namespace OGJTransactions.Framework
             {
                 Random shopRandom = Utility.CreateDaySaveRandom();
                 HashSet<string> stockedItemIds = new HashSet<string>();
-                ItemQueryContext itemQueryContext = new ItemQueryContext(location, player, shopRandom);
+                ItemQueryContext itemQueryContext = new ItemQueryContext(location, player, shopRandom, "getting stock of '" + shopId + "'");
                 bool applyPierreStockList = shopId == "SeedShop" && Game1.MasterPlayer.hasOrWillReceiveMail("PierreStocklist");
                 HashSet<string> syncKeys = new HashSet<string>();
                 foreach (ShopItemData itemData in shop.Items)

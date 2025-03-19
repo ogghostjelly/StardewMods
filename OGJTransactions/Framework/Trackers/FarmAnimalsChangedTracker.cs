@@ -44,10 +44,10 @@ namespace OGJTransactions.Framework.Trackers
         {
             Utility.ForEachLocation((location) =>
             {
-                if (location is AnimalHouse)
+                if (location is AnimalHouse house)
                 {
-                    ((AnimalHouse)location).animals.OnValueAdded += (key, value) => OnFired(location, value, true);
-                    ((AnimalHouse)location).animals.OnValueRemoved += (key, value) => OnFired(location, value, false);
+                    house.animals.OnValueAdded += (key, value) => OnFired(location, value, true);
+                    house.animals.OnValueRemoved += (key, value) => OnFired(location, value, false);
                 }
 
                 return true;
@@ -58,10 +58,10 @@ namespace OGJTransactions.Framework.Trackers
         {
             foreach (GameLocation location in args.Added)
             {
-                if (location is AnimalHouse)
+                if (location is AnimalHouse house)
                 {
-                    ((AnimalHouse)location).animals.OnValueAdded += (key, value) => OnFired(location, value, true);
-                    ((AnimalHouse)location).animals.OnValueRemoved += (key, value) => OnFired(location, value, false);
+                    house.animals.OnValueAdded += (key, value) => OnFired(location, value, true);
+                    house.animals.OnValueRemoved += (key, value) => OnFired(location, value, false);
                 }
             }
         }

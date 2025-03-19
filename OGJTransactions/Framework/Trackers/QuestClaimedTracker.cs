@@ -118,7 +118,7 @@ namespace OGJTransactions.Framework.Trackers
         private void OnSpecialOrderParticipantRemoved(long playerId, SpecialOrder order)
         {
             OnFired(new QuestClaimedEventArgs(
-                player: Game1.getFarmer(playerId),
+                player: Game1.GetPlayer(playerId, onlyOnline: true) ?? Game1.MasterPlayer,
                 quest: order,
                 isSpecialOrder: true));
         }

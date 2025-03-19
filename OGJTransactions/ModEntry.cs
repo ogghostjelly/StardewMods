@@ -108,11 +108,10 @@ namespace OGJTransactions
             }
         }
 
-        private DecayingData genericData;
-        private Farmer genericOwner;
+        private DecayingData? genericData;
+        private Farmer? genericOwner;
 
-        private Dictionary<Farmer, DecayingData> data
-            = new Dictionary<Farmer, DecayingData>();
+        private readonly Dictionary<Farmer, DecayingData> data = new();
         
         public override void Entry(IModHelper helper)
         {
