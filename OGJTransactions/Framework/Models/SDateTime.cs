@@ -131,12 +131,12 @@ namespace OGJTransactions.Framework.Models
             return objectType == typeof(SDateTime);
         }
 
-        public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
+        public override object? ReadJson(JsonReader reader, Type objectType, object? existingValue, JsonSerializer serializer)
         {
             return serializer.Deserialize<Data>(reader)?.ToSDateTime();
         }
 
-        public override void WriteJson(JsonWriter writer, object value, JsonSerializer serializer)
+        public override void WriteJson(JsonWriter writer, object? value, JsonSerializer serializer)
         {
             serializer.Serialize(writer, value != null && value is SDateTime date ? new Data(date) : value);
         }

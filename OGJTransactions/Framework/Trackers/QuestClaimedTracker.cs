@@ -35,7 +35,7 @@ namespace OGJTransactions.Framework.Trackers
             FarmerInitializer.Connect(InitializeFarmer);
         }
 
-        void GameLoop_SaveLoaded(object sender, SaveLoadedEventArgs e)
+        void GameLoop_SaveLoaded(object? sender, SaveLoadedEventArgs e)
         {
             Game1.player.team.specialOrders.OnElementChanged += (list, index, oldValue, newValue) =>
             {

@@ -35,12 +35,12 @@ namespace OGJTransactions.Framework.Trackers
             Helper.Events.GameLoop.ReturnedToTitle += OnReturnedToTitle;
         }
 
-        private void OnReturnedToTitle(object sender, ReturnedToTitleEventArgs e)
+        private void OnReturnedToTitle(object? sender, ReturnedToTitleEventArgs e)
         {
             lastValues.Clear();
         }
 
-        private void OnUpdateTicked(object sender, UpdateTickedEventArgs e)
+        private void OnUpdateTicked(object? sender, UpdateTickedEventArgs e)
         {
             foreach (Farmer farmer in Game1.getOnlineFarmers())
             {

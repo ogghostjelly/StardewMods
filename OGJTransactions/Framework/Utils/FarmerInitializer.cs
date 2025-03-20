@@ -26,7 +26,7 @@ namespace OGJTransactions.Framework.Utils
             hasInitialized = true;
         }
 
-        private static void OnUpdateTicked(object sender, UpdateTickedEventArgs args)
+        private static void OnUpdateTicked(object? sender, UpdateTickedEventArgs args)
         {
             if (!Context.IsWorldReady)
                 return;

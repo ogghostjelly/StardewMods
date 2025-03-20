@@ -24,8 +24,10 @@ namespace OGJTransactions
     internal static class Debug
     {
         public static bool EventLoggingEnabled = true;
+        #nullable disable
         public static IModHelper Helper;
         public static IMonitor Monitor;
+        #nullable enable
 
         internal static void Initialize(IModHelper helper, IMonitor monitor)
         {
@@ -86,7 +88,7 @@ namespace OGJTransactions
                 {
                     if (this.IsValid())
                     {
-                        Debug.LogEvent($"PLAYER GOT EVENT: {player?.displayName}");
+                        Debug.LogEvent($"PLAYER GOT EVENT: {player.displayName}");
                         this.transaction.OnAdding(Helper, player);
 
                         Monitor.Log($"{player.Name} made a transaction!", LogLevel.Info);
@@ -173,7 +175,7 @@ namespace OGJTransactions
             }
         }
 
-        void GameLoop_UpdateTicked(object sender, UpdateTickedEventArgs e)
+        void GameLoop_UpdateTicked(object? sender, UpdateTickedEventArgs e)
         {
             TickHandle((obj) =>
             {
@@ -181,7 +183,7 @@ namespace OGJTransactions
             });
         }
 
-        void GameLoop_Saving(object sender, SavingEventArgs e)
+        void GameLoop_Saving(object? sender, SavingEventArgs e)
         {
             TickHandle((obj) =>
             {
@@ -189,14 +191,14 @@ namespace OGJTransactions
             });
         }
 
-        void GameLoop_ReturnedToTitle(object sender, ReturnedToTitleEventArgs e)
+        void GameLoop_ReturnedToTitle(object? sender, ReturnedToTitleEventArgs e)
         {
             genericData = null;
             genericOwner = null;
             data.Clear();
         }
 
-        private void OnStatsChanged(object sender, StatsChangedEventArgs e)
+        private void OnStatsChanged(object? sender, StatsChangedEventArgs e)
         {
             if (e.Stat != StatKeys.TotalMoneyGifted)
             {
@@ -216,7 +218,7 @@ namespace OGJTransactions
             });
         }
 
-        private void OnMailForTomorrowChanged(object sender, MailForTomorrowChangedEventArgs e)
+        private void OnMailForTomorrowChanged(object? sender, MailForTomorrowChangedEventArgs e)
         {
             Debug.LogEvent(e);
 
@@ -228,7 +230,7 @@ namespace OGJTransactions
             });
         }
 
-        private void OnMailReceived(object sender, MailReceivedEventArgs e)
+        private void OnMailReceived(object? sender, MailReceivedEventArgs e)
         {
             Debug.LogEvent(e);
 
@@ -240,7 +242,7 @@ namespace OGJTransactions
             });
         }
 
-        private void OnFarmerMaxItemsChanged(object sender, FarmerMaxItemsChangedEventArgs e)
+        private void OnFarmerMaxItemsChanged(object? sender, FarmerMaxItemsChangedEventArgs e)
         {
             Debug.LogEvent(e);
 
@@ -252,7 +254,7 @@ namespace OGJTransactions
             });
         }
 
-        private void OnQuestClaimed(object sender, QuestClaimedEventArgs e)
+        private void OnQuestClaimed(object? sender, QuestClaimedEventArgs e)
         {
             Debug.LogEvent(e);
 
@@ -265,7 +267,7 @@ namespace OGJTransactions
             });
         }
 
-        private void OnStockChanged(object sender, ShopStockChangedEventArgs e)
+        private void OnStockChanged(object? sender, ShopStockChangedEventArgs e)
         {
             Debug.LogEvent(e);
 
@@ -302,7 +304,7 @@ namespace OGJTransactions
             });
         }
 
-        private void OnDaysUntilHouseUpgraded(object sender, DaysUntilHouseUpgradeChangedEventArgs e)
+        private void OnDaysUntilHouseUpgraded(object? sender, DaysUntilHouseUpgradeChangedEventArgs e)
         {
             Debug.LogEvent(e);
 
@@ -315,7 +317,7 @@ namespace OGJTransactions
             });
         }
 
-        private void OnFarmAnimalsChanged(object sender, FarmAnimalsChangedEventArgs e)
+        private void OnFarmAnimalsChanged(object? sender, FarmAnimalsChangedEventArgs e)
         {
             Debug.LogEvent(e);
 
@@ -336,7 +338,7 @@ namespace OGJTransactions
             });
         }
 
-        private void OnBuildingListChanged(object sender, BuildingListChangedEventArgs e)
+        private void OnBuildingListChanged(object? sender, BuildingListChangedEventArgs e)
         {
             Debug.LogEvent($"Building list changed");
 
@@ -352,7 +354,7 @@ namespace OGJTransactions
             });
         }
 
-        private void OnInventoryModified(object sender, FarmerInventoryChangedEventArgs e)
+        private void OnInventoryModified(object? sender, FarmerInventoryChangedEventArgs e)
         {
             Debug.LogEvent(e);
 
@@ -381,7 +383,7 @@ namespace OGJTransactions
             });
         }
 
-        private void OnMoneyChanged(object sender, MoneyChangedEventArgs e)
+        private void OnMoneyChanged(object? sender, MoneyChangedEventArgs e)
         {
             Debug.LogEvent(e);
 
@@ -411,7 +413,7 @@ namespace OGJTransactions
             }
         }
 
-        private void OnShippingBinItemChanged(object sender, ShippingBinItemChangedEventArgs e)
+        private void OnShippingBinItemChanged(object? sender, ShippingBinItemChangedEventArgs e)
         {
             Debug.LogEvent(e);
 
@@ -433,7 +435,7 @@ namespace OGJTransactions
             }
         }
 
-        private void OnToolBeingUpgradedChanged(object sender, ToolBeingUpgradedChangedEventArgs e)
+        private void OnToolBeingUpgradedChanged(object? sender, ToolBeingUpgradedChangedEventArgs e)
         {
             Debug.LogEvent(e);
 
@@ -446,12 +448,12 @@ namespace OGJTransactions
             });
         }
 
-        private void OnTemporarySpritesItem(object sender, TemporarySpritesItemEventArgs e)
+        private void OnTemporarySpritesItem(object? sender, TemporarySpritesItemEventArgs e)
         {
             Debug.LogEvent(e);
 
             OnGenericEvent((DecayingData data) => {
-                data.transaction.displayedItems.Add((e.locationId, e.itemId));
+                data.transaction.DisplayedItems.Add((e.locationId, e.itemId));
             });
         }
 

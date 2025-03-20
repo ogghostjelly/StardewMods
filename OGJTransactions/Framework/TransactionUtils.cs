@@ -10,9 +10,11 @@ namespace OGJTransactions.Framework
 {
     internal static class TransactionUtils
     {
+        #nullable disable
         private static string uniqueId;
         private static IModHelper Helper;
         private static IMonitor Monitor;
+        #nullable enable
 
         public const int VersionNumber = 1;
         public static string VersionKey => $"{uniqueId}/Version";
@@ -57,9 +59,9 @@ namespace OGJTransactions.Framework
             {
                 Monitor.Log($"Detected legacy data format, migrating to newer format!", LogLevel.Warn);
 
-                #pragma warning disable CS0612 // Type or member is obsolete
+                #pragma warning disable CS0618 // Type or member is obsolete
                 var legacyData = JsonConvert.DeserializeObject<List<LegacyTransaction>>(player.modData[OLD_DATA_KEY]);
-                #pragma warning restore CS0612 // Type or member is obsolete
+                #pragma warning restore CS0618 // Type or member is obsolete
 
                 var data = new List<Transaction>();
 

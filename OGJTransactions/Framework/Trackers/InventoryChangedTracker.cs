@@ -53,7 +53,7 @@ namespace OGJTransactions.Framework.Trackers
             stackChanged.Fired += StackChanged_Fired;
         }
 
-        void SlotChanged_Fired(object sender, InventorySlotChangedEventArgs e)
+        void SlotChanged_Fired(object? sender, InventorySlotChangedEventArgs e)
         {
             OnFired(new InventoryChangedEventArgs(
                 index: e.Index,
@@ -65,7 +65,7 @@ namespace OGJTransactions.Framework.Trackers
             ));
         }
 
-        void StackChanged_Fired(object sender, InventoryStackChangedEventArgs e)
+        void StackChanged_Fired(object? sender, InventoryStackChangedEventArgs e)
         {
             OnFired(new InventoryChangedEventArgs(
                 index: e.Index,
@@ -115,7 +115,7 @@ namespace OGJTransactions.Framework.Trackers
             }
         }
 
-        void SlotChanged_Fired(object sender, InventorySlotChangedEventArgs e)
+        void SlotChanged_Fired(object? sender, InventorySlotChangedEventArgs e)
         {
             if (e.OldItem != e.NewItem)
             {

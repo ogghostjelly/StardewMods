@@ -4,8 +4,8 @@ namespace OGJTransactions.Framework.Models.Info
 {
     public class SalableInfo
     {
-        public string Name;
-        public string DisplayName;
+        public string? Name;
+        public string? DisplayName;
 
         public SalableInfo()
         {

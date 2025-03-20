@@ -33,7 +33,7 @@ namespace OGJTransactions.Framework.Trackers
             FarmerInitializer.Connect(InitializeFarmer);
         }
 
-        private void OnSaveLoaded(object sender, SaveLoadedEventArgs args)
+        private void OnSaveLoaded(object? sender, SaveLoadedEventArgs args)
         {
             var sharedShippingBin = Helper.Reflection.GetField<NetRef<Inventory>>(Game1.getFarm(), "sharedShippingBin").GetValue();
 

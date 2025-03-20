@@ -11,8 +11,10 @@ namespace OGJTransactions.Framework
 {
     internal static class ConsoleCommands
     {
+        #nullable disable
         private static IModHelper Helper;
         private static IMonitor Monitor;
+        #nullable enable
 
         internal static void Initialize(IModHelper helper, IMonitor monitor)
         {
@@ -73,8 +75,8 @@ namespace OGJTransactions.Framework
         
         private static void ViewTransactions(string name, string[] args)
         {
-            var error = ParseFarmer(args, out Farmer player);
-            if (error != Error.OK)
+            var error = ParseFarmer(args, out Farmer? player);
+            if (player == null)
             {
                 Monitor.Log(ErrorMessage[(int)error], LogLevel.Error);
                 return;
@@ -93,8 +95,8 @@ namespace OGJTransactions.Framework
 
         private static void PrintTransactions(string name, string[] args)
         {
-            var error = ParseFarmer(args, out Farmer player);
-            if (error != Error.OK)
+            var error = ParseFarmer(args, out Farmer? player);
+            if (player == null)
             {
                 Monitor.Log(ErrorMessage[(int)error], LogLevel.Error);
                 return;
@@ -111,7 +113,7 @@ namespace OGJTransactions.Framework
             }
         }
 
-        private static Error ParseFarmer(string[] args, out Farmer farmer)
+        private static Error ParseFarmer(string[] args, out Farmer? farmer)
         {
             if (!Context.IsWorldReady)
             {
@@ -139,7 +141,7 @@ namespace OGJTransactions.Framework
         }
 
 
-        private static Farmer FuzzySearchFarmers(string name)
+        private static Farmer? FuzzySearchFarmers(string name)
         {
             foreach (Farmer player in Game1.getAllFarmers())
             {

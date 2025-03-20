@@ -40,7 +40,7 @@ namespace OGJTransactions.Framework.Trackers
             Helper.Events.GameLoop.SaveLoaded += OnSaveLoaded;
         }
 
-        private void OnSaveLoaded(object sender, SaveLoadedEventArgs args)
+        private void OnSaveLoaded(object? sender, SaveLoadedEventArgs args)
         {
             Utility.ForEachLocation((location) =>
             {
@@ -54,7 +54,7 @@ namespace OGJTransactions.Framework.Trackers
             });
         }
 
-        private void OnLocationListChanged(object sender, LocationListChangedEventArgs args)
+        private void OnLocationListChanged(object? sender, LocationListChangedEventArgs args)
         {
             foreach (GameLocation location in args.Added)
             {

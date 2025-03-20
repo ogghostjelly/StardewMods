@@ -141,12 +141,12 @@ namespace OGJTransactions.Framework.Trackers
             Helper.Events.GameLoop.ReturnedToTitle += GameLoop_ReturnedToTitle;
         }
 
-        private void GameLoop_ReturnedToTitle(object sender, ReturnedToTitleEventArgs e)
+        private void GameLoop_ReturnedToTitle(object? sender, ReturnedToTitleEventArgs e)
         {
             cachedStocks.Clear();
         }
 
-        private void GameLoop_UpdateTicked(object sender, UpdateTickedEventArgs e)
+        private void GameLoop_UpdateTicked(object? sender, UpdateTickedEventArgs e)
         {
             if (!Context.IsWorldReady)
             {

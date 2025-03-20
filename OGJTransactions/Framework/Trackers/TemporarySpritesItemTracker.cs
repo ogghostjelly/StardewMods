@@ -44,7 +44,7 @@ namespace OGJTransactions.Framework.Trackers
             Helper.Events.GameLoop.UpdateTicked += OnUpdateTicked;
         }
 
-        private void OnSaveLoaded(object sender, SaveLoadedEventArgs e) {
+        private void OnSaveLoaded(object? sender, SaveLoadedEventArgs e) {
             this.locations.Clear();
 
             foreach (string locationId in this.locationIds)
@@ -59,7 +59,7 @@ namespace OGJTransactions.Framework.Trackers
             }
         }
 
-        private void OnUpdateTicked(object sender, UpdateTickedEventArgs e)
+        private void OnUpdateTicked(object? sender, UpdateTickedEventArgs e)
         {
             foreach (GameLocation location in this.locations) {
                 foreach (TemporaryAnimatedSprite sprite in location.temporarySprites)

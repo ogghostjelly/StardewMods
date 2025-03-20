@@ -12,8 +12,10 @@ namespace OGJTransactions.Framework
 {
     public static class ShopUtils
     {
+        #nullable disable
         private static IModHelper Helper;
         private static IMonitor Monitor;
+        #nullable enable
 
         public static void Initialize(IModHelper helper, IMonitor monitor)
         {
@@ -25,15 +27,15 @@ namespace OGJTransactions.Framework
 
         public static class History
         {
-            private static Dictionary<(string location, Farmer player), Dictionary<string, Dictionary<ISalable, ItemStockInformation>>> previousStocks
-                = new Dictionary<(string location, Farmer player), Dictionary<string, Dictionary<ISalable, ItemStockInformation>>>();
+            private static readonly Dictionary<(string location, Farmer player), Dictionary<string, Dictionary<ISalable, ItemStockInformation>>> previousStocks
+                = new();
 
             internal static void InitHistory()
             {
                 new ShopStockChangedTracker(Helper, Monitor).Fired += OnStockChanged;
             }
 
-            private static void OnStockChanged(object sender, ShopStockChangedEventArgs e)
+            private static void OnStockChanged(object? sender, ShopStockChangedEventArgs e)
             {
                 var key = (e.Location.Name, e.Player);
                 if (!previousStocks.ContainsKey(key))
@@ -45,7 +47,7 @@ namespace OGJTransactions.Framework
                     = e.OldStock;
             }
 
-            internal static Dictionary<ISalable, ItemStockInformation> GetPreviousStock(string location, Farmer player, string shop)
+            internal static Dictionary<ISalable, ItemStockInformation>? GetPreviousStock(string location, Farmer player, string shop)
             {
                 if (!previousStocks.ContainsKey((location, player)))
                 {
@@ -269,7 +271,7 @@ namespace OGJTransactions.Framework
                         float price = ShopBuilder.GetBasePrice(shopItem, shop, itemData, item, isItemOutOfSeason, itemData.UseObjectDataPrice);
                         int availableStock = shopItem.OverrideShopAvailableStock ?? itemData.AvailableStock;
                         LimitedStockMode availableStockLimit = itemData.AvailableStockLimit;
-                        string tradeItemId = shopItem.OverrideTradeItemId ?? itemData.TradeItemId;
+                        string? tradeItemId = shopItem.OverrideTradeItemId ?? itemData.TradeItemId;
                         int? tradeItemAmount = ((shopItem.OverrideTradeItemAmount > 0) ? shopItem.OverrideTradeItemAmount : new int?(itemData.TradeItemAmount));
                         if (tradeItemId == null || tradeItemAmount < 0)
                         {
@@ -304,7 +306,7 @@ namespace OGJTransactions.Framework
                             }
                             int price2 = (int)price;
                             int stock2 = availableStock;
-                            string tradeItem = tradeItemId;
+                            string? tradeItem = tradeItemId;
                             int? tradeItemCount = tradeItemAmount;
                             LimitedStockMode stockMode = availableStockLimit;
                             string syncedKey = syncKey;

@@ -8,7 +8,7 @@ namespace OGJTransactions.Framework.LegacyModels
     /// <summary>
     /// An exchange of monetary goods.
     /// </summary>
-    [Obsolete]
+    [Obsolete("Outdated legacy data structure use OGJTransactions.Framework.Models.Transaction instead.")]
     public class LegacyTransaction
     {
         public Models.SDateTime Time;

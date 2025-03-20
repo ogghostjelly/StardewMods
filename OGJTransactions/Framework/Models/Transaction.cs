@@ -26,12 +26,12 @@ namespace OGJTransactions.Framework.Models
         public List<QuestInfo> ClaimedQuests = new List<QuestInfo>();
         public List<ShopStockChangeInfo> ShopPurchases = new List<ShopStockChangeInfo>();
         public Dictionary<string, List<ShopStockInfo>> ShopStockInLocation = new Dictionary<string, List<ShopStockInfo>>();
-        public LocationInfo Location;
-        public MaxItemsInfo MaxItems;
+        public LocationInfo? Location;
+        public MaxItemsInfo? MaxItems;
         public List<string> MailSeen = new List<string>();
         public List<string> MailForTomorrow = new List<string>();
-        public TotalMoneyGiftedInfo TotalMoneyGifted;
-        public HashSet<(string, string)> displayedItems = new HashSet<(string, string)>();
+        public TotalMoneyGiftedInfo? TotalMoneyGifted;
+        public HashSet<(string, string)> DisplayedItems = new HashSet<(string, string)>();
 
         public Transaction()
         {
@@ -81,7 +81,7 @@ namespace OGJTransactions.Framework.Models
             }
             
             // If the player lost 250 coins and the warp totem was displayed at the beach night market then the warp totem was bought
-            bool boughtWarpTotem = (this.NewMoney - this.OldMoney == -250) && this.displayedItems.Contains(("BeachNightMarket", "(O)688"));
+            bool boughtWarpTotem = (this.NewMoney - this.OldMoney == -250) && this.DisplayedItems.Contains(("BeachNightMarket", "(O)688"));
             
             if (this.ShopStockInLocation.Any() &&
                 !boughtWarpTotem &&

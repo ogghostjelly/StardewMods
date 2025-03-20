@@ -5,6 +5,7 @@
     <AssemblyName>OGJTransactions</AssemblyName>
     <Version>1.0.0</Version>
     <TargetFramework>net6.0</TargetFramework>
+    <Nullable>enable</Nullable>
   </PropertyGroup>
 
   <ItemGroup>

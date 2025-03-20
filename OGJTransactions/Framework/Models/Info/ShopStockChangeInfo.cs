@@ -6,9 +6,9 @@ namespace OGJTransactions.Framework.Models.Info
     [JsonObject(ItemNullValueHandling = NullValueHandling.Ignore)]
     public class ShopStockChangeInfo : SalableInfo
     {
-        public string ShopId;
-        public ItemStockInfo OldItem;
-        public ItemStockInfo NewItem;
+        public string? ShopId;
+        public ItemStockInfo? OldItem;
+        public ItemStockInfo? NewItem;
 
         public ShopStockChangeInfo()
         {

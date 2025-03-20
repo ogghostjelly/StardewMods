@@ -13,9 +13,9 @@ namespace OGJTransactions.Framework
     internal static class TrackerUtils
     {
         private static bool hasSubscribed = false;
-        private static Farmer cachedMasterTracker;
+        private static Farmer? cachedMasterTracker;
         
-        private static Farmer GetMasterTracker(this IModHelper helper)
+        private static Farmer? GetMasterTracker(this IModHelper helper)
         {
             if (!hasSubscribed)
             {
@@ -36,7 +36,7 @@ namespace OGJTransactions.Framework
         /// <param name="helper">Helper.</param>
         private static void UpdateMasterTracker(IModHelper helper)
         {
-            Farmer masterTracker = null;
+            Farmer? masterTracker = null;
 
             foreach (Farmer farmer in Game1.getOnlineFarmers())
             {
@@ -76,7 +76,7 @@ namespace OGJTransactions.Framework
             if (farmer.IsLocalPlayer)
                 return true;
 
-            IMultiplayerPeer peer = helper.Multiplayer.GetConnectedPlayer(farmer.UniqueMultiplayerID);
+            IMultiplayerPeer? peer = helper.Multiplayer.GetConnectedPlayer(farmer.UniqueMultiplayerID);
             return peer != null && peer.HasSmapi && (peer.GetMod(helper.ModContent.ModID) != null);
         }
     }

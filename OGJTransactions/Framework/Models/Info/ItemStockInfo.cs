@@ -10,13 +10,13 @@ namespace OGJTransactions.Framework.Models.Info
     {
         public int Price;
         public int Stock;
-        public string TradeItem;
+        public string? TradeItem;
         public int? TradeItemCount;
         public LimitedStockMode LimitedStockMode;
-        public string SyncedKey;
-        public SalableInfo ItemToSyncStack;
+        public string? SyncedKey;
+        public SalableInfo? ItemToSyncStack;
         public StackDrawType? StackDrawType;
-        public List<string> ActionsOnPurchase;
+        public List<string>? ActionsOnPurchase;
 
         public ItemStockInfo()
         {

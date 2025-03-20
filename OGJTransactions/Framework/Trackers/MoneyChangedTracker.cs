@@ -28,7 +28,7 @@ namespace OGJTransactions.Framework.Trackers
             Helper.Events.GameLoop.SaveLoaded += GameLoop_SaveLoaded;
         }
 
-        void GameLoop_SaveLoaded(object sender, StardewModdingAPI.Events.SaveLoadedEventArgs e)
+        void GameLoop_SaveLoaded(object? sender, StardewModdingAPI.Events.SaveLoadedEventArgs e)
         {
             Game1.player.teamRoot.Value.money.fieldChangeEvent += (field, oldValue, newValue) =>
             {

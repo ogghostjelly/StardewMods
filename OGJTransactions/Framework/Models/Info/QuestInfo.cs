@@ -4,7 +4,7 @@ namespace OGJTransactions.Framework.Models.Info
 {
     public class QuestInfo
     {
-        public string Name;
+        public string? Name;
 
         public QuestInfo()
         {
