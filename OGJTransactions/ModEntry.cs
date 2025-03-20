@@ -134,6 +134,7 @@ namespace OGJTransactions
             new MailReceivedTracker(Helper, Monitor).Fired += OnMailReceived;
             new MailForTomorrowChangedTracker(Helper, Monitor).Fired += OnMailForTomorrowChanged;
             new StatsChangedTracker(Helper, Monitor).Fired += OnStatsChanged;
+            new TemporarySpritesItemTracker(Helper, Monitor, new string[] { "BeachNightMarket" }, new string[] { "(O)688" }).Fired += OnTemporarySpritesItem;
 
             Helper.Events.GameLoop.UpdateTicked += GameLoop_UpdateTicked;
             Helper.Events.GameLoop.Saving += GameLoop_Saving;
@@ -442,6 +443,15 @@ namespace OGJTransactions
                     .Add(new ToolUpgradeInfo(e.NewTool));
 
                 value.Regen();
+            });
+        }
+
+        private void OnTemporarySpritesItem(object sender, TemporarySpritesItemEventArgs e)
+        {
+            Debug.LogEvent(e);
+
+            OnGenericEvent((DecayingData data) => {
+                data.transaction.displayedItems.Add((e.locationId, e.itemId));
             });
         }
 

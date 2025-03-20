@@ -133,8 +133,7 @@ namespace OGJTransactions.Framework.Trackers
             });
         }
 
-        private Dictionary<(string location, Farmer player), Dictionary<string, Dictionary<ISalable, ItemStockInformation>>> cachedStocks
-            = new Dictionary<(string location, Farmer player), Dictionary<string, Dictionary<ISalable, ItemStockInformation>>>();
+        private readonly Dictionary<(string location, Farmer player), Dictionary<string, Dictionary<ISalable, ItemStockInformation>>> cachedStocks = new();
 
         public ShopStockChangedTracker(IModHelper Helper, IMonitor Monitor) : base(Helper, Monitor)
         {
@@ -157,6 +156,9 @@ namespace OGJTransactions.Framework.Trackers
             foreach (var player in Game1.getOnlineFarmers())
             {
                 var location = player.currentLocation;
+                if (location == null) {
+                    continue;
+                }
                 var key = (location.Name, player);
 
                 if (!cachedStocks.ContainsKey(key))

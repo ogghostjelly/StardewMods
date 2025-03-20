@@ -31,6 +31,7 @@ namespace OGJTransactions.Framework.Models
         public List<string> MailSeen = new List<string>();
         public List<string> MailForTomorrow = new List<string>();
         public TotalMoneyGiftedInfo TotalMoneyGifted;
+        public HashSet<(string, string)> displayedItems = new HashSet<(string, string)>();
 
         public Transaction()
         {
@@ -79,7 +80,11 @@ namespace OGJTransactions.Framework.Models
                 yield return $"Located in {this.Location.GetDisplayName()}";
             }
             
+            // If the player lost 250 coins and the warp totem was displayed at the beach night market then the warp totem was bought
+            bool boughtWarpTotem = (this.NewMoney - this.OldMoney == -250) && this.displayedItems.Contains(("BeachNightMarket", "(O)688"));
+            
             if (this.ShopStockInLocation.Any() &&
+                !boughtWarpTotem &&
                 !this.UpgradedTools.Any() &&
                 !this.UpgradedHouses.Any() &&
                 !this.SoldFarmAnimals.Any() &&
@@ -144,6 +149,10 @@ namespace OGJTransactions.Framework.Models
             if (this.Location?.Name == "Submarine" && (this.NewMoney - this.OldMoney) == -1000)
             {
                 yield return $"Bought Deep-Sea Fishing Tour";
+            }
+
+            if (boughtWarpTotem) {
+                yield return $"Bought Farm Warp from Shrouded Figure";
             }
 
             foreach (var value in this.BoughtBuildings)
