@@ -21,8 +21,8 @@ namespace OGJTransactions.Framework
             Helper = helper;
             Monitor = monitor;
 
-            Helper.ConsoleCommands.Add("printtr", "Prints transactions", PrintTransactions);
-            Helper.ConsoleCommands.Add("transactions", "Views transactions", ViewTransactions);
+            Helper.ConsoleCommands.Add("tr", "Prints transactions of a player to console. usage: `tr <PLAYER_NAME>`", PrintTransactions);
+            Helper.ConsoleCommands.Add("vtr", "Opens a GUI to view the transactions of a player. usage: `vtr <PLAYER_NAME>`", ViewTransactions);
             Helper.ConsoleCommands.Add("erasealltransactions", "!! Erases ALL transactions !!", EraseAllTransactions);
         }
 
@@ -51,7 +51,7 @@ namespace OGJTransactions.Framework
 
             if (args.Length == 0)
             {
-                Monitor.Log("Name not specified! Try 'erasealltransactions <YOURNAMEHERE>'", LogLevel.Error);
+                Monitor.Log("To ensure people dont accidentally run this command you need to provide your username. Try 'erasealltransactions <NAME>'", LogLevel.Error);
                 return;
             }
 
@@ -61,7 +61,7 @@ namespace OGJTransactions.Framework
 
             if (input != Game1.player.Name)
             {
-                Monitor.Log("That isn't your name! Try 'erasealltransactions <YOURNAMEHERE>'", LogLevel.Error);
+                Monitor.Log("That isn't your name! Try 'erasealltransactions <NAME>'", LogLevel.Error);
                 return;
             }
 
@@ -103,6 +103,10 @@ namespace OGJTransactions.Framework
             }
 
             var data = TransactionUtils.GetTransactions(player);
+
+            if (data.Count <= 0) {
+                Monitor.Log("No transactions.");
+            }
 
             foreach (var value in data)
             {

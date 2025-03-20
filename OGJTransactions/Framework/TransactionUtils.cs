@@ -48,6 +48,7 @@ namespace OGJTransactions.Framework
         
         public static void SetTransactions(Farmer player, List<Transaction> data)
         {
+            ApplyDataFixes(player);
             player.modData[DataKey] = JsonConvert.SerializeObject(data);
             UpdateStoredVersion(player);
         }
