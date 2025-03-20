@@ -43,7 +43,7 @@ namespace OGJTransactions.Framework
                 return new List<Transaction>();
             }
 
-            return JsonConvert.DeserializeObject<List<Transaction>>(player.modData[DataKey]);
+            return JsonConvert.DeserializeObject<List<Transaction>?>(player.modData[DataKey]) ?? throw new Exception("Failed to deserialize transactions! Data may be corrupted.");
         }
         
         public static void SetTransactions(Farmer player, List<Transaction> data)
@@ -62,6 +62,11 @@ namespace OGJTransactions.Framework
                 #pragma warning disable CS0618 // Type or member is obsolete
                 var legacyData = JsonConvert.DeserializeObject<List<LegacyTransaction>>(player.modData[OLD_DATA_KEY]);
                 #pragma warning restore CS0618 // Type or member is obsolete
+
+                if (legacyData == null) {
+                    Monitor.Log("Failed to migrate legacy format to newer format! Data may be corrupted.", LogLevel.Error);
+                    return;
+                }
 
                 var data = new List<Transaction>();
 

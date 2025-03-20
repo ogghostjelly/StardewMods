@@ -10,11 +10,11 @@ namespace OGJTransactions.Framework.Trackers
 {
     public class ShippingBinItemChangedEventArgs : TrackerEventArgs
     {
-        public readonly Farmer Player;
+        public readonly Farmer? Player;
         public readonly Item Item;
         public readonly bool Added;
 
-        public ShippingBinItemChangedEventArgs(Farmer player, Item item, bool added)
+        public ShippingBinItemChangedEventArgs(Farmer? player, Item item, bool added)
         {
             this.Player = player;
             this.Item = item;
@@ -77,7 +77,7 @@ namespace OGJTransactions.Framework.Trackers
             };
         }
 
-        private void OnFired(Farmer player, Item item, bool added)
+        private void OnFired(Farmer? player, Item item, bool added)
         {
             OnFired(new ShippingBinItemChangedEventArgs(
                 player: player,

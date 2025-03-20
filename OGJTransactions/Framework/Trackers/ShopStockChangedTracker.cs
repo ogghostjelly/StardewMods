@@ -119,7 +119,7 @@ namespace OGJTransactions.Framework.Trackers
             return true;
         }
 
-        public static bool CompareStocks(Dictionary<ISalable, ItemStockInformation> a, Dictionary<ISalable, ItemStockInformation> b)
+        public static bool CompareStocks(Dictionary<ISalable, ItemStockInformation>? a, Dictionary<ISalable, ItemStockInformation>? b)
         {
             if (a == null) return b == null;
             if (b == null) return a == null;
@@ -133,7 +133,7 @@ namespace OGJTransactions.Framework.Trackers
             });
         }
 
-        private readonly Dictionary<(string location, Farmer player), Dictionary<string, Dictionary<ISalable, ItemStockInformation>>> cachedStocks = new();
+        private readonly Dictionary<(string location, Farmer player), Dictionary<string, Dictionary<ISalable, ItemStockInformation>?>> cachedStocks = new();
 
         public ShopStockChangedTracker(IModHelper Helper, IMonitor Monitor) : base(Helper, Monitor)
         {
@@ -163,7 +163,7 @@ namespace OGJTransactions.Framework.Trackers
 
                 if (!cachedStocks.ContainsKey(key))
                 {
-                    cachedStocks.Add(key, new Dictionary<string, Dictionary<ISalable, ItemStockInformation>>());
+                    cachedStocks.Add(key, new Dictionary<string, Dictionary<ISalable, ItemStockInformation>?>());
                 }
 
                 foreach (var shopId in ShopUtils.GetShopsInLocation(player, location.Name))

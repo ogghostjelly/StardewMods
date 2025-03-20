@@ -7,11 +7,11 @@ namespace OGJTransactions.Framework.Trackers
 {
     public class MoneyChangedEventArgs : TrackerEventArgs
     {
-        public readonly Farmer Player;
+        public readonly Farmer? Player;
         public readonly int OldMoney;
         public readonly int NewMoney;
 
-        public MoneyChangedEventArgs(Farmer farmer, int oldValue, int newValue)
+        public MoneyChangedEventArgs(Farmer? farmer, int oldValue, int newValue)
         {
             this.Player = farmer;
             this.OldMoney = oldValue;

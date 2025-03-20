@@ -19,7 +19,7 @@ namespace OGJTransactions.Framework.Trackers
         /// <summary>
         /// Occurs when the tracker is fired.
         /// </summary>
-        public event EventHandler<TEventArgs> Fired;
+        public event EventHandler<TEventArgs>? Fired;
         /// <summary>
         /// The helper.
         /// </summary>

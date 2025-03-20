@@ -2,10 +2,8 @@
 using System.Collections.Generic;
 using StardewModdingAPI;
 using StardewValley.Inventories;
-using OGJTransactions.Framework.Utils;
 using StardewValley;
 using Netcode;
-using System.Xml.Serialization;
 
 namespace OGJTransactions.Framework.Trackers
 {
@@ -13,15 +11,15 @@ namespace OGJTransactions.Framework.Trackers
     {
         public readonly int Index;
 
-        public readonly Item OldItem;
-        public readonly Item NewItem;
+        public readonly Item? OldItem;
+        public readonly Item? NewItem;
 
         public readonly int OldStack;
         public readonly int NewStack;
 
         public readonly bool QuantityChanged;
 
-        public InventoryChangedEventArgs(int index, Item oldItem, Item newItem, int oldStack, int newStack, bool quantityChanged)
+        public InventoryChangedEventArgs(int index, Item? oldItem, Item? newItem, int oldStack, int newStack, bool quantityChanged)
         {
             this.Index = index;
 
@@ -124,7 +122,7 @@ namespace OGJTransactions.Framework.Trackers
             }
         }
 
-        void DisconnectItem(Item item)
+        void DisconnectItem(Item? item)
         {
             if (item == null || !connections.ContainsKey(item))
             {
@@ -135,7 +133,7 @@ namespace OGJTransactions.Framework.Trackers
             connections.Remove(item);
         }
 
-        void ConnectItem(int index, Item item)
+        void ConnectItem(int index, Item? item)
         {
             if (item == null)
             {
@@ -160,10 +158,10 @@ namespace OGJTransactions.Framework.Trackers
     public class InventorySlotChangedEventArgs : TrackerEventArgs
     {
         public readonly int Index;
-        public readonly Item OldItem;
-        public readonly Item NewItem;
+        public readonly Item? OldItem;
+        public readonly Item? NewItem;
 
-        public InventorySlotChangedEventArgs(int index, StardewValley.Item oldItem, StardewValley.Item newItem)
+        public InventorySlotChangedEventArgs(int index, Item? oldItem, Item? newItem)
         {
             this.Index = index;
             this.OldItem = oldItem;
@@ -194,13 +192,13 @@ namespace OGJTransactions.Framework.Trackers
         {
             for (var index = 0; index  < Math.Max(beforeList.Count, afterList.Count); index++)
             {
-                Item oldItem = null;
+                Item? oldItem = null;
                 if (index < beforeList.Count)
                 {
                     oldItem = beforeList[index];
                 }
 
-                Item newItem = null;
+                Item? newItem = null;
                 if (index < afterList.Count)
                 {
                     newItem = afterList[index];

@@ -12,7 +12,7 @@ namespace OGJTransactions.Framework.Models.Info
         [JsonIgnore]
         public int Stock => this.item.Stock;
         [JsonIgnore]
-        public string DisplayName => this.salable.DisplayName;
+        public string? DisplayName => this.salable.DisplayName;
 
         public ShopStockInfo(SalableInfo salable, ItemStockInfo item)
         {
