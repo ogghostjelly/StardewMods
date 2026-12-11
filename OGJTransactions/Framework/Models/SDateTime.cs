@@ -1,4 +1,4 @@
-﻿using StardewValley;
+using StardewValley;
 using System;
 using StardewModdingAPI.Utilities;
 using Newtonsoft.Json;
@@ -58,7 +58,7 @@ namespace OGJTransactions.Framework.Models
 
         public static SDateTime FromDaysSinceStart(int daysSinceStart, int timeOfDay, int gameTimeInterval = 0)
         {
-            return From(SDate.FromDaysSinceStart(daysSinceStart), timeOfDay, gameTimeInterval);
+            return From(SDate.FromDaysSinceStart(daysSinceStart != 0 ? daysSinceStart : 1), timeOfDay, gameTimeInterval);
         }
 
 
